@@ -4,6 +4,7 @@ import { Counter } from 'prom-client'
 import { instrumentFn } from '~/common/tracing/tracing-utils'
 import { MessageSizeTooLarge } from '~/utils/db/error'
 import { prefetchPersonsStep } from '~/worker/ingestion/event-pipeline/prefetchPersonsStep'
+import { processPersonlessDistinctIdsBatchStep } from '~/worker/ingestion/event-pipeline/processPersonlessDistinctIdsBatchStep'
 import { captureIngestionWarning } from '~/worker/ingestion/utils'
 
 import { HogTransformerService } from '../cdp/hog-transformations/hog-transformer.service'
@@ -305,6 +306,13 @@ export class IngestionConsumer {
                             .pipeBatch(createApplyCookielessProcessingStep(this.hub.cookielessManager))
                             // Prefetch must run after cookieless, as cookieless changes distinct IDs
                             .pipeBatch(prefetchPersonsStep(this.personsStore, this.hub.PERSONS_PREFETCH_ENABLED))
+                            // Batch insert personless distinct IDs after prefetch (uses prefetch cache)
+                            .pipeBatch(
+                                processPersonlessDistinctIdsBatchStep(
+                                    this.personsStore,
+                                    this.hub.PERSONS_PREFETCH_ENABLED
+                                )
+                            )
                     )
                     .handleIngestionWarnings(this.kafkaProducer!)
             )
