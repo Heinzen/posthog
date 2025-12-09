@@ -2757,6 +2757,7 @@ export type FileSystemIconType =
     | 'search'
     | 'folder'
     | 'folder_open'
+    | 'ship_task'
 
 export interface FileSystemImport extends Omit<FileSystemEntry, 'id'> {
     id?: string
@@ -4927,6 +4928,7 @@ export enum ProductKey {
     TEAMS = 'teams',
     WEB_ANALYTICS = 'web_analytics',
     WORKFLOWS = 'workflows',
+    SHIP = 'ship',
 }
 
 export enum ProductIntentContext {

@@ -26,8 +26,10 @@ def delete_bulky_postgres_data(team_ids: list[int]):
 
     from products.early_access_features.backend.models import EarlyAccessFeature
     from products.error_tracking.backend.models import ErrorTrackingIssueFingerprintV2
+    from products.ship.backend.models import ShipTask
 
     _raw_delete(EarlyAccessFeature.objects.filter(team_id__in=team_ids))
+    _raw_delete(ShipTask.objects.filter(team_id__in=team_ids))
     _raw_delete_batch(PersonDistinctId.objects.filter(team_id__in=team_ids))
     _raw_delete_batch(PersonlessDistinctId.objects.filter(team_id__in=team_ids))
     _raw_delete(ErrorTrackingIssueFingerprintV2.objects.filter(team_id__in=team_ids))

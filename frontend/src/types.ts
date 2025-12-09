@@ -3595,6 +3595,47 @@ export interface EarlyAccessFeatureType {
     _create_in_folder?: string | null
 }
 
+export interface ShipTask {
+    /** UUID */
+    id: string
+    feature_flag?: FeatureFlagBasicType
+    name: string
+    description: string
+    stage: ShipTaskStage
+    links: ShipTaskLink[]
+    contributors: UserBasicType[]
+    role: RoleType | null
+    created_at: string
+}
+
+export interface ShipTaskStage {
+    /** UUID */
+    id: string
+    name: string
+    kind: ShipTaskKind
+    order: number
+}
+
+export interface ShipTaskKind {
+    /** UUID */
+    id: string
+    name: string
+}
+
+export interface ShipTaskLink {
+    /** UUID */
+    id: string
+    kind: ShipTaskLinkKind
+    url: string
+    name?: string
+    created_at: string
+}
+
+export enum ShipTaskLinkKind {
+    Documentation = 'documentation',
+    PullRequest = 'pull_request',
+}
+
 export interface NewEarlyAccessFeatureType extends Omit<EarlyAccessFeatureType, 'id' | 'created_at' | 'feature_flag'> {
     feature_flag_id: number | undefined
 }

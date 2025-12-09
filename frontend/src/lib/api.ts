@@ -174,6 +174,7 @@ import {
     SessionRecordingUpdateType,
     SessionSummaryResponse,
     SharingConfigurationType,
+    ShipTask,
     SlackChannelType,
     SubscriptionType,
     Survey,
@@ -1009,6 +1010,15 @@ export class ApiRequest {
 
     public earlyAccessFeature(id: EarlyAccessFeatureType['id'], teamId?: TeamType['id']): ApiRequest {
         return this.earlyAccessFeatures(teamId).addPathComponent(id)
+    }
+
+    // # Ship
+    public shipTasks(teamId?: TeamType['id']): ApiRequest {
+        return this.projectsDetail(teamId).addPathComponent('ship')
+    }
+
+    public shipTask(id: ShipTask['id'], teamId?: TeamType['id']): ApiRequest {
+        return this.shipTasks(teamId).addPathComponent(id)
     }
 
     // # User interviews
@@ -3721,6 +3731,24 @@ const api = {
         },
         async list(): Promise<PaginatedResponse<EarlyAccessFeatureType>> {
             return await new ApiRequest().earlyAccessFeatures().get()
+        },
+    },
+
+    shipTasks: {
+        async get(taskId: ShipTask['id']): Promise<ShipTask> {
+            return await new ApiRequest().shipTask(taskId).get()
+        },
+        // async create(data: NewEarlyAccessFeatureType): Promise<EarlyAccessFeatureType> {
+        //     return await new ApiRequest().earlyAccessFeatures().create({ data })
+        // },
+        async delete(taskId: ShipTask['id']): Promise<void> {
+            await new ApiRequest().shipTask(taskId).delete()
+        },
+        async update(taskId: ShipTask['id'], data: ShipTask): Promise<EarlyAccessFeatureType> {
+            return await new ApiRequest().shipTask(taskId).update({ data })
+        },
+        async list(): Promise<PaginatedResponse<ShipTask>> {
+            return await new ApiRequest().shipTasks().get()
         },
     },
 

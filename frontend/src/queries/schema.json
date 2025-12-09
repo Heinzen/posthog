@@ -14736,7 +14736,8 @@
                 "chat",
                 "search",
                 "folder",
-                "folder_open"
+                "folder_open",
+                "ship_task"
             ],
             "type": "string"
         },
@@ -21060,7 +21061,8 @@
                 "user_interviews",
                 "teams",
                 "web_analytics",
-                "workflows"
+                "workflows",
+                "ship"
             ],
             "type": "string"
         },

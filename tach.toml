@@ -108,6 +108,7 @@ depends_on = [
     "products.revenue_analytics",
     "products.tasks",
     "products.user_interviews",
+    "products.ship",
     "products.workflows",
 ]
 # layer intentionally omitted - core is coupled to everything
@@ -161,6 +162,13 @@ layer = "non_isolated"
 
 [[modules]]
 path = "products.early_access_features"
+depends_on = [
+    "posthog",
+]
+layer = "non_isolated"
+
+[[modules]]
+path = "products.ship"
 depends_on = [
     "posthog",
 ]

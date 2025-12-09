@@ -1594,6 +1594,7 @@ class FileSystemIconType(StrEnum):
     SEARCH = "search"
     FOLDER = "folder"
     FOLDER_OPEN = "folder_open"
+    SHIP_TASK = "ship_task"
 
 
 class FileSystemViewLogEntry(BaseModel):
@@ -2662,6 +2663,7 @@ class ProductKey(StrEnum):
     TEAMS = "teams"
     WEB_ANALYTICS = "web_analytics"
     WORKFLOWS = "workflows"
+    SHIP = "ship"
 
 
 class PropertyFilterType(StrEnum):
