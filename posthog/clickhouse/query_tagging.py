@@ -32,6 +32,7 @@ class Product(StrEnum):
     EXPERIMENTS = "experiments"
     SDK_DOCTOR = "sdk_doctor"
     ENDPOINTS = "endpoints"
+    LLM_ANALYTICS = "llm_analytics"
 
 
 class Feature(StrEnum):
