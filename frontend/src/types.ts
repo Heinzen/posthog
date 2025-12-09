@@ -4463,6 +4463,7 @@ export const INTEGRATION_KINDS = [
     'databricks',
     'tiktok-ads',
     'bing-ads',
+    'firebase',
 ] as const
 
 export type IntegrationKind = (typeof INTEGRATION_KINDS)[number]
