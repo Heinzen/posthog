@@ -3675,6 +3675,7 @@ export interface ProductItemType {
     stage: ProductItemStageType
     early_access_feature: { id: string; name: string; stage: string } | null
     item_type: 'bug' | 'feature'
+    contributors: string[]
     created_at: string
     updated_at: string
 }

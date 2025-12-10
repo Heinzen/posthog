@@ -10,6 +10,7 @@ from posthog.api.routing import TeamAndOrgViewSetMixin
 from posthog.api.utils import get_token
 from posthog.exceptions import generate_exception_response
 from posthog.models.team.team import Team
+from posthog.models.user import User
 from posthog.settings import EE_AVAILABLE
 from posthog.utils_cors import cors_response
 
@@ -117,6 +118,7 @@ class ProductItemSerializer(serializers.ModelSerializer):
     early_access_feature = MinimalEarlyAccessFeatureSerializer(read_only=True)
     early_access_feature_id = serializers.UUIDField(required=False, allow_null=True, write_only=True)
     item_type = serializers.CharField(read_only=True)
+    contributors = serializers.SlugRelatedField(many=True, queryset=User.objects.all(), slug_field="uuid")
 
     class Meta:
         model = ProductItem
@@ -131,6 +133,7 @@ class ProductItemSerializer(serializers.ModelSerializer):
             "early_access_feature",
             "early_access_feature_id",
             "item_type",
+            "contributors",
             "created_at",
             "updated_at",
         ]

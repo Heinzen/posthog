@@ -1,6 +1,10 @@
 import { useActions, useValues } from 'kea'
+import { useMemo } from 'react'
 
-import { LemonButton, LemonInput, LemonModal, LemonSelect, LemonTextArea } from '@posthog/lemon-ui'
+import { LemonButton, LemonInput, LemonInputSelect, LemonModal, LemonSelect, LemonTextArea } from '@posthog/lemon-ui'
+
+import { usersLemonSelectOptions } from 'lib/components/UserSelectItem'
+import { membersLogic } from 'scenes/organization/membersLogic'
 
 import { ProductAreaType, ProductItemStageType } from '~/types'
 
@@ -15,6 +19,7 @@ export function ProductItemModal(): JSX.Element {
         modalProductAreaId,
         modalStageId,
         modalItemType,
+        modalContributors,
         productAreas,
         stagesForCurrentType,
         isSaving,
@@ -26,8 +31,10 @@ export function ProductItemModal(): JSX.Element {
         setModalProductAreaId,
         setModalStageId,
         setModalItemType,
+        setModalContributors,
         saveProductItem,
     } = useActions(productItemsLogic)
+    const { sortedMembers } = useValues(membersLogic)
 
     const isEditing = !!editingProductItem
 
@@ -46,10 +53,15 @@ export function ProductItemModal(): JSX.Element {
         { value: 'bug' as const, label: 'Bug' },
     ]
 
+    const membersNotAlreadyIncluded = useMemo(() => {
+        return sortedMembers?.filter((member) => !modalContributors.includes(member.user.uuid)) ?? []
+    }, [modalContributors, sortedMembers])
+
     return (
         <LemonModal
             isOpen={isModalOpen}
             onClose={closeModal}
+            className="w-full"
             title={isEditing ? 'Edit item' : 'New item'}
             footer={
                 <>
@@ -113,6 +125,19 @@ export function ProductItemModal(): JSX.Element {
                         onChange={setModalProductAreaId}
                         placeholder="Select a product area"
                         fullWidth
+                    />
+                </div>
+                <div>
+                    <label className="font-semibold">Contributors</label>
+                    <LemonInputSelect
+                        placeholder="Search for members to add..."
+                        value={modalContributors}
+                        onChange={(newValues: string[]) => setModalContributors(newValues)}
+                        mode="multiple"
+                        options={usersLemonSelectOptions(
+                            membersNotAlreadyIncluded.map((member) => member.user),
+                            'uuid'
+                        )}
                     />
                 </div>
             </div>

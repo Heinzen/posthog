@@ -18,6 +18,7 @@ export const productItemsLogic = kea<productItemsLogicType>([
         setModalProductAreaId: (productAreaId: string | null) => ({ productAreaId }),
         setModalStageId: (stageId: string) => ({ stageId }),
         setModalItemType: (itemType: 'bug' | 'feature') => ({ itemType }),
+        setModalContributors: (contributors: string[]) => ({ contributors }),
         saveProductItem: true,
     }),
 
@@ -105,6 +106,14 @@ export const productItemsLogic = kea<productItemsLogicType>([
                 setModalItemType: (_, { itemType }) => itemType,
             },
         ],
+        modalContributors: [
+            [] as string[],
+            {
+                openModal: (_, { productItem }) => productItem?.contributors ?? [],
+                closeModal: () => [],
+                setModalContributors: (_, { contributors }) => contributors,
+            },
+        ],
         isSaving: [
             false,
             {
@@ -125,14 +134,22 @@ export const productItemsLogic = kea<productItemsLogicType>([
 
     listeners(({ actions, values }) => ({
         saveProductItem: async () => {
-            const { editingProductItem, modalName, modalDescription, modalProductAreaId, modalStageId, modalItemType } =
-                values
+            const {
+                editingProductItem,
+                modalName,
+                modalDescription,
+                modalProductAreaId,
+                modalStageId,
+                modalItemType,
+                modalContributors,
+            } = values
             const data = {
                 name: modalName,
                 description: modalDescription,
                 product_area_id: modalProductAreaId,
                 stage_id: modalStageId,
                 item_type: modalItemType,
+                contributors: modalContributors,
             }
             if (editingProductItem) {
                 await api.productItems.update(editingProductItem.id, data)

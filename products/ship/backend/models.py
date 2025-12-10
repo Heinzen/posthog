@@ -127,6 +127,11 @@ class ProductItem(FileSystemSyncMixin, RootTeamMixin, UUIDModel):
         related_name="product_items",
         related_query_name="product_item",
     )
+    # TODO: This should probably be a ForeignKey to Members, not Users
+    contributors = models.ManyToManyField(
+        "posthog.User",
+        related_name="ship_features",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

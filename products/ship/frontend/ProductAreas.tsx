@@ -12,7 +12,7 @@ import { productItemsLogic } from './productItemsLogic'
 
 export function ProductAreas(): JSX.Element {
     const { productAreas, productAreasLoading, roles } = useValues(productAreasLogic)
-    const { deleteProductArea, openModal: openDeleteProductAreaModal } = useActions(productAreasLogic)
+    const { deleteProductArea, openModal } = useActions(productAreasLogic)
     const { productItems, productItemsLoading } = useValues(productItemsLogic)
 
     const confirmDeleteProductArea = (productArea: ProductAreaType): void => {
@@ -57,18 +57,10 @@ export function ProductAreas(): JSX.Element {
                     loading={productAreasLoading}
                     columns={[
                         {
-                            title: 'Name',
+                            title: 'Area',
                             key: 'name',
-                            render(_, productArea) {
-                                return (
-                                    <span
-                                        className="cursor-pointer font-semibold"
-                                        onClick={() => openDeleteProductAreaModal(productArea)}
-                                    >
-                                        {productArea.name}
-                                    </span>
-                                )
-                            },
+                            dataIndex: 'name',
+                            className: 'font-semibold',
                             sorter: (a, b) => a.name.localeCompare(b.name),
                         },
                         {
@@ -86,13 +78,19 @@ export function ProductAreas(): JSX.Element {
                                 return (
                                     <More
                                         overlay={
-                                            <LemonButton
-                                                size="small"
-                                                status="danger"
-                                                onClick={() => confirmDeleteProductArea(productArea)}
-                                            >
-                                                Delete
-                                            </LemonButton>
+                                            <>
+                                                <LemonButton size="small" onClick={openModal} fullWidth>
+                                                    Edit
+                                                </LemonButton>
+                                                <LemonButton
+                                                    size="small"
+                                                    status="danger"
+                                                    onClick={() => confirmDeleteProductArea(productArea)}
+                                                    fullWidth
+                                                >
+                                                    Delete
+                                                </LemonButton>
+                                            </>
                                         }
                                     />
                                 )
@@ -101,6 +99,7 @@ export function ProductAreas(): JSX.Element {
                     ]}
                     dataSource={productAreas}
                     expandable={{
+                        noIndent: true,
                         expandedRowRender: function renderExpand(row) {
                             const relatedProductItems = productItems.filter((item) => item.product_area?.id === row.id)
                             return <ProductItems items={relatedProductItems} loading={productItemsLoading} />
