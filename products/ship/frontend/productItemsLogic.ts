@@ -1,14 +1,23 @@
-import { actions, afterMount, kea, listeners, path, reducers, selectors } from 'kea'
+import { actions, afterMount, connect, kea, listeners, path, reducers, selectors } from 'kea'
 import { loaders } from 'kea-loaders'
+import { router } from 'kea-router'
 
 import api from 'lib/api'
+import { lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
+import { urls } from 'scenes/urls'
 
-import { ProductAreaType, ProductItemStageType, ProductItemType } from '~/types'
+import { ChangelogType, ProductAreaType, ProductItemStageType, ProductItemType } from '~/types'
 
+import { changelogEntriesLogic } from './changelogEntriesLogic'
 import type { productItemsLogicType } from './productItemsLogicType'
 
 export const productItemsLogic = kea<productItemsLogicType>([
     path(['products', 'ship', 'frontend', 'productItemsLogic']),
+
+    connect({
+        actions: [changelogEntriesLogic, ['loadChangelogEntries']],
+        values: [changelogEntriesLogic, ['changelogEntries']],
+    }),
 
     actions({
         openModal: (productItem?: ProductItemType) => ({ productItem }),
@@ -19,6 +28,7 @@ export const productItemsLogic = kea<productItemsLogicType>([
         setModalStageId: (stageId: string) => ({ stageId }),
         setModalItemType: (itemType: 'bug' | 'feature') => ({ itemType }),
         setModalContributors: (contributors: string[]) => ({ contributors }),
+        setModalCreateChangelog: (createChangelog: boolean) => ({ createChangelog }),
         saveProductItem: true,
     }),
 
@@ -114,6 +124,14 @@ export const productItemsLogic = kea<productItemsLogicType>([
                 setModalContributors: (_, { contributors }) => contributors,
             },
         ],
+        modalCreateChangelog: [
+            false,
+            {
+                openModal: () => false,
+                closeModal: () => false,
+                setModalCreateChangelog: (_, { createChangelog }) => createChangelog,
+            },
+        ],
         isSaving: [
             false,
             {
@@ -130,6 +148,22 @@ export const productItemsLogic = kea<productItemsLogicType>([
                 return stages.filter((stage) => stage.item_type === itemType)
             },
         ],
+        isReleasedStageSelected: [
+            (s) => [s.productItemStages, s.modalStageId],
+            (stages, stageId): boolean => {
+                const stage = stages.find((s) => s.id === stageId)
+                return stage?.name.toLowerCase() === 'released'
+            },
+        ],
+        productItemHasChangelog: [
+            (s) => [s.editingProductItem, s.changelogEntries],
+            (editingProductItem, changelogEntries): boolean => {
+                if (!editingProductItem) {
+                    return false
+                }
+                return changelogEntries.some((entry) => entry.product_item?.id === editingProductItem.id)
+            },
+        ],
     }),
 
     listeners(({ actions, values }) => ({
@@ -142,6 +176,7 @@ export const productItemsLogic = kea<productItemsLogicType>([
                 modalStageId,
                 modalItemType,
                 modalContributors,
+                modalCreateChangelog,
             } = values
             const data = {
                 name: modalName,
@@ -151,13 +186,44 @@ export const productItemsLogic = kea<productItemsLogicType>([
                 item_type: modalItemType,
                 contributors: modalContributors,
             }
+            let productItemId: string
             if (editingProductItem) {
                 await api.productItems.update(editingProductItem.id, data)
+                productItemId = editingProductItem.id
             } else {
-                await api.productItems.create(data)
+                const newItem = await api.productItems.create(data)
+                productItemId = newItem.id
             }
+
+            let createdChangelog: ChangelogType | null = null
+            if (modalCreateChangelog) {
+                createdChangelog = await api.changelog_entries.create({
+                    name: modalName,
+                    description: modalDescription,
+                    product_item_id: productItemId,
+                    status: 'draft',
+                    action: modalItemType === 'bug' ? 'fix' : 'create',
+                    date: new Date().toISOString().split('T')[0], // Today's date (YYYY-MM-DD)
+                })
+                // Reload changelog entries to keep the changelog tab in sync
+                actions.loadChangelogEntries()
+            }
+
             actions.loadProductItems()
             actions.closeModal()
+
+            if (createdChangelog) {
+                lemonToast.success('Changelog draft created', {
+                    button: {
+                        label: 'Edit',
+                        action: () =>
+                            router.actions.push(urls.ship(), {
+                                tab: 'changelog',
+                                changelog_id: createdChangelog.id,
+                            }),
+                    },
+                })
+            }
         },
         setModalItemType: ({ itemType }) => {
             const stagesForType = values.productItemStages.filter((stage) => stage.item_type === itemType)

@@ -3694,6 +3694,16 @@ export interface ChangelogType {
     created_at: string
 }
 
+export interface ChangelogListResponse {
+    count: number
+    next: string | null
+    previous: string | null
+    results: ChangelogType[]
+    product_areas?: { id: string; name: string }[]
+    teams?: { id: string; name: string }[]
+    actions?: ChangelogAction[]
+}
+
 export interface UserBlastRadiusType {
     users_affected: number
     total_users: number

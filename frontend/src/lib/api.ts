@@ -67,6 +67,7 @@ import {
     BatchExportConfigurationTestStep,
     BatchExportRun,
     BatchExportService,
+    ChangelogListResponse,
     ChangelogType,
     CohortType,
     CommentCreationParams,
@@ -3840,16 +3841,20 @@ const api = {
             date_to?: string
             status?: string
             action?: string
-        }): Promise<PaginatedResponse<ChangelogType>> {
+            include_filter_options?: boolean
+        }): Promise<ChangelogListResponse> {
             return await new ApiRequest().changelog_entries().withQueryString(filters).get()
         },
         async get(id: ChangelogType['id']): Promise<ChangelogType> {
             return await new ApiRequest().changelog(id).get()
         },
-        async create(data: Partial<ChangelogType>): Promise<ChangelogType> {
+        async create(data: Partial<ChangelogType> & { product_item_id?: string }): Promise<ChangelogType> {
             return await new ApiRequest().changelog_entries().create({ data })
         },
-        async update(id: ChangelogType['id'], data: Partial<ChangelogType>): Promise<ChangelogType> {
+        async update(
+            id: ChangelogType['id'],
+            data: Partial<ChangelogType> & { product_item_id?: string }
+        ): Promise<ChangelogType> {
             return await new ApiRequest().changelog(id).update({ data })
         },
         async delete(id: ChangelogType['id']): Promise<void> {

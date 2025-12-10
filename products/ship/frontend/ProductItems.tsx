@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useCallback } from 'react'
 
-import { LemonButton, LemonDialog, LemonTable, LemonTag, ProfileBubbles } from '@posthog/lemon-ui'
+import { LemonButton, LemonDialog, LemonTable, LemonTag, LemonTagType, ProfileBubbles } from '@posthog/lemon-ui'
 
 import { More } from 'lib/lemon-ui/LemonButton/More'
 import { fullName } from 'lib/utils'
@@ -62,7 +62,7 @@ export function ProductItems(): JSX.Element {
                         return (
                             <span className="font-semibold flex items-center gap-x-1">
                                 {productItem.name}
-                                <LemonTag type={productItem.item_type === 'bug' ? 'danger' : 'primary'}>
+                                <LemonTag type={getOptionIndex(productItem.stage)}>
                                     {productItem.item_type === 'bug' ? 'Bug' : 'Feature'}
                                     {productItem.stage ? ` - ${productItem.stage.name}` : ''}
                                 </LemonTag>
@@ -128,4 +128,25 @@ export function ProductItems(): JSX.Element {
             dataSource={productItems}
         />
     )
+}
+
+function getOptionIndex(stage: string): LemonTagType {
+    const options: LemonTagType[] = [
+        'primary',
+        'option',
+        'highlight',
+        'warning',
+        'danger',
+        'success',
+        'default',
+        'muted',
+        'completion',
+        'caution',
+    ]
+    let hash = 0
+    for (let i = 0; i < stage.length; i++) {
+        hash = (hash * 31 + stage.charCodeAt(i)) >>> 0 // simple string hash
+    }
+    const index = hash % options.length
+    return options[index]
 }
