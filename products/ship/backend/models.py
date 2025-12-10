@@ -180,7 +180,7 @@ class Changelog(FileSystemSyncMixin, RootTeamMixin, UUIDModel):
     team = models.ForeignKey(
         "posthog.Team",
         on_delete=models.CASCADE,
-        related_name="changelogs",
+        related_name="changelog_entries",
         related_query_name="changelog",
     )
 
@@ -208,7 +208,7 @@ class Changelog(FileSystemSyncMixin, RootTeamMixin, UUIDModel):
             type="changelog",
             ref=str(self.id),
             name=self.name or "Untitled",
-            href=f"/changelogs/{self.id}",
+            href=f"/changelog_entries/{self.id}",
             meta={
                 "created_at": str(self.created_at),
                 "created_by": None,

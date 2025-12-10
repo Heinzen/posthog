@@ -7,7 +7,7 @@ import { LemonCalendarSelectInput } from 'lib/lemon-ui/LemonCalendar/LemonCalend
 
 import { ChangelogAction, ChangelogStatus, ProductItemType } from '~/types'
 
-import { changelogsLogic } from './changelogsLogic'
+import { changelogEntriesLogic } from './changelogEntriesLogic'
 
 const ACTION_OPTIONS: { value: ChangelogAction; label: string }[] = [
     { value: 'create', label: 'Create' },
@@ -33,9 +33,9 @@ export function ChangelogModal(): JSX.Element {
         modalAction,
         modalStatus,
         modalProductItemId,
-        productItems,
+        availableProductItems,
         isSaving,
-    } = useValues(changelogsLogic)
+    } = useValues(changelogEntriesLogic)
     const {
         closeModal,
         setModalName,
@@ -45,11 +45,11 @@ export function ChangelogModal(): JSX.Element {
         setModalStatus,
         setModalProductItemId,
         saveChangelog,
-    } = useActions(changelogsLogic)
+    } = useActions(changelogEntriesLogic)
 
     const isEditing = !!editingChangelog
 
-    const productItemOptions = productItems.map((item: ProductItemType) => ({
+    const productItemOptions = availableProductItems.map((item: ProductItemType) => ({
         value: item.id,
         label: item.name,
     }))

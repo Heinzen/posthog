@@ -260,9 +260,9 @@ projects_router.register(
     ["project_id"],
 )
 projects_router.register(
-    r"changelogs",
+    r"changelog_entries",
     ship.ChangelogViewSet,
-    "project_changelogs",
+    "project_changelog_entries",
     ["project_id"],
 )
 

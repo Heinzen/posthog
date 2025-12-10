@@ -5,9 +5,9 @@ import { LemonButton, LemonDialog, LemonSelect, LemonTable, LemonTag } from '@po
 import { dayjs } from 'lib/dayjs'
 import { LemonCalendarSelectInput } from 'lib/lemon-ui/LemonCalendar/LemonCalendarSelect'
 
-import { ChangelogAction, ChangelogStatus, ChangelogType, ProductAreaType, RoleType } from '~/types'
+import { ChangelogAction, ChangelogEntriestatus, ChangelogType, ProductAreaType, RoleType } from '~/types'
 
-import { changelogsLogic } from './changelogsLogic'
+import { changelogEntriesLogic } from './changelogEntriesLogic'
 
 const ACTION_LABELS: Record<string, { label: string; type: 'success' | 'primary' | 'danger' | 'warning' | 'default' }> =
     {
@@ -32,16 +32,16 @@ const ACTION_OPTIONS: { value: ChangelogAction; label: string }[] = [
     { value: 'restore', label: 'Restore' },
 ]
 
-const STATUS_OPTIONS: { value: ChangelogStatus; label: string }[] = [
+const STATUS_OPTIONS: { value: ChangelogEntriestatus; label: string }[] = [
     { value: 'draft', label: 'Draft' },
     { value: 'public', label: 'Public' },
     { value: 'private', label: 'Private' },
 ]
 
-export function Changelogs(): JSX.Element {
+export function ChangelogEntries(): JSX.Element {
     const {
-        changelogs,
-        changelogsLoading,
+        changelogEntries,
+        changelogEntriesLoading,
         productAreas,
         teams,
         filterProductAreaId,
@@ -51,7 +51,7 @@ export function Changelogs(): JSX.Element {
         filterStatus,
         filterAction,
         hasActiveFilters,
-    } = useValues(changelogsLogic)
+    } = useValues(changelogEntriesLogic)
     const {
         deleteChangelog,
         openModal,
@@ -62,7 +62,7 @@ export function Changelogs(): JSX.Element {
         setFilterStatus,
         setFilterAction,
         clearFilters,
-    } = useActions(changelogsLogic)
+    } = useActions(changelogEntriesLogic)
 
     const confirmDelete = (changelog: ChangelogType): void => {
         LemonDialog.open({
@@ -91,7 +91,7 @@ export function Changelogs(): JSX.Element {
         ...teams.map((team: RoleType) => ({ value: team.id, label: team.name })),
     ]
 
-    const isEmpty = changelogs.length === 0 && !changelogsLoading && !hasActiveFilters
+    const isEmpty = changelogEntries.length === 0 && !changelogEntriesLoading && !hasActiveFilters
 
     return (
         <div className="space-y-4">
@@ -121,7 +121,10 @@ export function Changelogs(): JSX.Element {
                 <div>
                     <label className="text-xs font-semibold text-muted mb-1 block">Status</label>
                     <LemonSelect
-                        options={[{ value: null as ChangelogStatus | null, label: 'All statuses' }, ...STATUS_OPTIONS]}
+                        options={[
+                            { value: null as ChangelogEntriestatus | null, label: 'All statuses' },
+                            ...STATUS_OPTIONS,
+                        ]}
                         value={filterStatus}
                         onChange={setFilterStatus}
                         size="small"
@@ -166,7 +169,7 @@ export function Changelogs(): JSX.Element {
                         track what shipped.
                     </p>
                 </div>
-            ) : changelogs.length === 0 && hasActiveFilters ? (
+            ) : changelogEntries.length === 0 && hasActiveFilters ? (
                 <div className="border border-dashed rounded p-6 text-center">
                     <h3 className="mt-0">No matching entries</h3>
                     <p className="text-muted">No changelog entries match your current filters.</p>
@@ -176,7 +179,7 @@ export function Changelogs(): JSX.Element {
                 </div>
             ) : (
                 <LemonTable<ChangelogType>
-                    loading={changelogsLoading}
+                    loading={changelogEntriesLoading}
                     columns={[
                         {
                             title: 'Name',
@@ -253,7 +256,7 @@ export function Changelogs(): JSX.Element {
                             },
                         },
                     ]}
-                    dataSource={changelogs}
+                    dataSource={changelogEntries}
                 />
             )}
         </div>

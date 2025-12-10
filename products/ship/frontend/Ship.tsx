@@ -9,13 +9,13 @@ import { SceneExport } from 'scenes/sceneTypes'
 import { SceneContent } from '~/layout/scenes/components/SceneContent'
 import { SceneTitleSection } from '~/layout/scenes/components/SceneTitleSection'
 
+import { ChangelogEntries } from './ChangelogEntries'
 import { ChangelogModal } from './ChangelogModal'
-import { Changelogs } from './Changelogs'
 import { ProductAreaModal } from './ProductAreaModal'
 import { ProductAreas } from './ProductAreas'
 import { ProductItemModal } from './ProductItemModal'
 import { ProductItems } from './ProductItems'
-import { changelogsLogic } from './changelogsLogic'
+import { changelogEntriesLogic } from './changelogEntriesLogic'
 import { productAreasLogic } from './productAreasLogic'
 import { productItemsLogic } from './productItemsLogic'
 
@@ -29,7 +29,7 @@ export function Ship(): JSX.Element {
     const [activeTab, setActiveTab] = useState<ShipTab>('items')
     const { openModal: openProductAreaModal } = useActions(productAreasLogic)
     const { openModal: openProductItemModal } = useActions(productItemsLogic)
-    const { openModal: openChangelogModal } = useActions(changelogsLogic)
+    const { openModal: openChangelogModal } = useActions(changelogEntriesLogic)
     const { productItems, productItemsLoading } = useValues(productItemsLogic)
 
     const tabs: LemonTab<ShipTab>[] = [
@@ -46,7 +46,7 @@ export function Ship(): JSX.Element {
         {
             key: 'changelog',
             label: 'Changelog',
-            content: <Changelogs />,
+            content: <ChangelogEntries />,
         },
     ]
 

@@ -292,14 +292,14 @@ class PublicChangelogSerializer(serializers.ModelSerializer):
 
 
 @csrf_exempt
-def changelogs_public(request: Request) -> JsonResponse:
+def changelog_entries_public(request: Request) -> JsonResponse:
     token = get_token(None, request)
 
     if not token:
         return cors_response(
             request,
             generate_exception_response(
-                "changelogs",
+                "changelog_entries",
                 "API key not provided. You can find your project API key in PostHog project settings.",
                 type="authentication_error",
                 code="missing_api_key",
@@ -312,7 +312,7 @@ def changelogs_public(request: Request) -> JsonResponse:
         return cors_response(
             request,
             generate_exception_response(
-                "changelogs",
+                "changelog_entries",
                 "Project API key invalid. You can find your project API key in PostHog project settings.",
                 type="authentication_error",
                 code="invalid_api_key",
@@ -355,4 +355,4 @@ def changelogs_public(request: Request) -> JsonResponse:
 
     changelog_data = PublicChangelogSerializer(queryset, many=True).data
 
-    return cors_response(request, JsonResponse({"changelogs": changelog_data}))
+    return cors_response(request, JsonResponse({"changelog_entries": changelog_data}))
