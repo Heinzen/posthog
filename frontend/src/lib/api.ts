@@ -152,6 +152,8 @@ import {
     PluginConfigWithPluginInfoNew,
     PluginLogEntry,
     ProductAreaType,
+    ProductItemStageType,
+    ProductItemType,
     ProjectType,
     PropertyDefinition,
     PropertyDefinitionType,
@@ -1019,6 +1021,24 @@ export class ApiRequest {
 
     public productArea(id: ProductAreaType['id'], teamId?: TeamType['id']): ApiRequest {
         return this.productAreas(teamId).addPathComponent(id)
+    }
+
+    // # Product Items
+    public productItems(teamId?: TeamType['id']): ApiRequest {
+        return this.projectsDetail(teamId).addPathComponent('product_items')
+    }
+
+    public productItem(id: ProductItemType['id'], teamId?: TeamType['id']): ApiRequest {
+        return this.productItems(teamId).addPathComponent(id)
+    }
+
+    // # Product Item Stages
+    public productItemStages(teamId?: TeamType['id']): ApiRequest {
+        return this.projectsDetail(teamId).addPathComponent('product_item_stages')
+    }
+
+    public productItemStage(id: ProductItemStageType['id'], teamId?: TeamType['id']): ApiRequest {
+        return this.productItemStages(teamId).addPathComponent(id)
     }
 
     // # User interviews
@@ -3749,6 +3769,45 @@ const api = {
         },
         async delete(id: ProductAreaType['id']): Promise<void> {
             await new ApiRequest().productArea(id).delete()
+        },
+    },
+
+    productItems: {
+        async list(): Promise<PaginatedResponse<ProductItemType>> {
+            return await new ApiRequest().productItems().get()
+        },
+        async get(id: ProductItemType['id']): Promise<ProductItemType> {
+            return await new ApiRequest().productItem(id).get()
+        },
+        async create(data: Partial<ProductItemType>): Promise<ProductItemType> {
+            return await new ApiRequest().productItems().create({ data })
+        },
+        async update(id: ProductItemType['id'], data: Partial<ProductItemType>): Promise<ProductItemType> {
+            return await new ApiRequest().productItem(id).update({ data })
+        },
+        async delete(id: ProductItemType['id']): Promise<void> {
+            await new ApiRequest().productItem(id).delete()
+        },
+    },
+
+    productItemStages: {
+        async list(): Promise<PaginatedResponse<ProductItemStageType>> {
+            return await new ApiRequest().productItemStages().get()
+        },
+        async get(id: ProductItemStageType['id']): Promise<ProductItemStageType> {
+            return await new ApiRequest().productItemStage(id).get()
+        },
+        async create(data: Partial<ProductItemStageType>): Promise<ProductItemStageType> {
+            return await new ApiRequest().productItemStages().create({ data })
+        },
+        async update(
+            id: ProductItemStageType['id'],
+            data: Partial<ProductItemStageType>
+        ): Promise<ProductItemStageType> {
+            return await new ApiRequest().productItemStage(id).update({ data })
+        },
+        async delete(id: ProductItemStageType['id']): Promise<void> {
+            await new ApiRequest().productItemStage(id).delete()
         },
     },
 
