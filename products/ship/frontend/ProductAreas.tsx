@@ -2,15 +2,20 @@ import { useActions, useValues } from 'kea'
 
 import { LemonButton, LemonDialog, LemonTable } from '@posthog/lemon-ui'
 
+import { More } from 'lib/lemon-ui/LemonButton/More'
+
 import { ProductAreaType } from '~/types'
 
+import { ProductItems } from './ProductItems'
 import { productAreasLogic } from './productAreasLogic'
+import { productItemsLogic } from './productItemsLogic'
 
 export function ProductAreas(): JSX.Element {
     const { productAreas, productAreasLoading, roles } = useValues(productAreasLogic)
-    const { deleteProductArea, openModal } = useActions(productAreasLogic)
+    const { deleteProductArea, openModal: openDeleteProductAreaModal } = useActions(productAreasLogic)
+    const { productItems, productItemsLoading } = useValues(productItemsLogic)
 
-    const confirmDelete = (productArea: ProductAreaType): void => {
+    const confirmDeleteProductArea = (productArea: ProductAreaType): void => {
         LemonDialog.open({
             title: 'Delete product area?',
             description: `Are you sure you want to delete "${productArea.name}"? This action cannot be undone.`,
@@ -26,6 +31,7 @@ export function ProductAreas(): JSX.Element {
             },
         })
     }
+
     const isEmpty = productAreas.length === 0 && !productAreasLoading
 
     const getRoleName = (roleId: string | null): string => {
@@ -57,7 +63,7 @@ export function ProductAreas(): JSX.Element {
                                 return (
                                     <span
                                         className="cursor-pointer font-semibold"
-                                        onClick={() => openModal(productArea)}
+                                        onClick={() => openDeleteProductAreaModal(productArea)}
                                     >
                                         {productArea.name}
                                     </span>
@@ -73,31 +79,34 @@ export function ProductAreas(): JSX.Element {
                             },
                         },
                         {
-                            title: 'Created',
-                            dataIndex: 'created_at',
-                            render(_, { created_at }) {
-                                return new Date(created_at).toLocaleDateString()
-                            },
-                            sorter: (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
-                        },
-                        {
                             title: '',
                             key: 'actions',
                             width: 0,
                             render(_, productArea) {
                                 return (
-                                    <LemonButton
-                                        size="small"
-                                        status="danger"
-                                        onClick={() => confirmDelete(productArea)}
-                                    >
-                                        Delete
-                                    </LemonButton>
+                                    <More
+                                        overlay={
+                                            <LemonButton
+                                                size="small"
+                                                status="danger"
+                                                onClick={() => confirmDeleteProductArea(productArea)}
+                                            >
+                                                Delete
+                                            </LemonButton>
+                                        }
+                                    />
                                 )
                             },
                         },
                     ]}
                     dataSource={productAreas}
+                    expandable={{
+                        expandedRowRender: function renderExpand(row) {
+                            const relatedProductItems = productItems.filter((item) => item.product_area?.id === row.id)
+                            return <ProductItems items={relatedProductItems} loading={productItemsLoading} />
+                        },
+                        rowExpandable: (row) => productItems.some((item) => item.product_area?.id === row.id),
+                    }}
                 />
             )}
         </>

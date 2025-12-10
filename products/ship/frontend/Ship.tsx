@@ -1,9 +1,7 @@
 import { useActions } from 'kea'
-import { useState } from 'react'
 
 import { LemonButton } from '@posthog/lemon-ui'
 
-import { LemonTab, LemonTabs } from 'lib/lemon-ui/LemonTabs'
 import { SceneExport } from 'scenes/sceneTypes'
 
 import { SceneContent } from '~/layout/scenes/components/SceneContent'
@@ -12,50 +10,16 @@ import { SceneTitleSection } from '~/layout/scenes/components/SceneTitleSection'
 import { ProductAreaModal } from './ProductAreaModal'
 import { ProductAreas } from './ProductAreas'
 import { ProductItemModal } from './ProductItemModal'
-import { ProductItems } from './ProductItems'
 import { productAreasLogic } from './productAreasLogic'
+import { productItemsLogic } from './productItemsLogic'
 
 export const scene: SceneExport = {
     component: Ship,
 }
 
-type ShipTab = 'items' | 'product_areas'
-
 export function Ship(): JSX.Element {
-    const [activeTab, setActiveTab] = useState<ShipTab>('product_areas')
     const { openModal: openProductAreaModal } = useActions(productAreasLogic)
     const { openModal: openProductItemModal } = useActions(productItemsLogic)
-
-    const tabs: LemonTab<ShipTab>[] = [
-        {
-            key: 'product_areas',
-            label: 'Product areas',
-            content: <ProductAreas />,
-        },
-        {
-            key: 'items',
-            label: 'Items',
-            content: <ProductItems />,
-        },
-    ]
-
-    const getActions = (): JSX.Element | undefined => {
-        if (activeTab === 'items') {
-            return (
-                <LemonButton size="small" type="primary" onClick={() => openProductItemModal()}>
-                    New item
-                </LemonButton>
-            )
-        }
-        if (activeTab === 'product_areas') {
-            return (
-                <LemonButton size="small" type="primary" onClick={() => openProductAreaModal()}>
-                    New product area
-                </LemonButton>
-            )
-        }
-        return undefined
-    }
 
     return (
         <SceneContent>
@@ -65,9 +29,29 @@ export function Ship(): JSX.Element {
                 resourceType={{
                     type: 'ship',
                 }}
-                actions={getActions()}
+                actions={
+                    <LemonButton
+                        size="small"
+                        type="primary"
+                        onClick={() => openProductItemModal()}
+                        sideAction={{
+                            dropdown: {
+                                placement: 'bottom-end',
+                                overlay: (
+                                    <div className="">
+                                        <LemonButton size="small" onClick={() => openProductAreaModal()}>
+                                            New product area
+                                        </LemonButton>
+                                    </div>
+                                ),
+                            },
+                        }}
+                    >
+                        New item
+                    </LemonButton>
+                }
             />
-            <LemonTabs activeKey={activeTab} onChange={setActiveTab} tabs={tabs} />
+            <ProductAreas />
             <ProductAreaModal />
             <ProductItemModal />
         </SceneContent>
