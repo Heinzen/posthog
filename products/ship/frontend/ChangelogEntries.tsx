@@ -1,6 +1,7 @@
 import { useActions, useValues } from 'kea'
 
-import { LemonButton, LemonDialog, LemonSelect, LemonTable, LemonTag } from '@posthog/lemon-ui'
+import { IconEllipsis } from '@posthog/icons'
+import { LemonButton, LemonDialog, LemonMenu, LemonSelect, LemonTable, LemonTag } from '@posthog/lemon-ui'
 
 import { dayjs } from 'lib/dayjs'
 import { LemonCalendarSelectInput } from 'lib/lemon-ui/LemonCalendar/LemonCalendarSelect'
@@ -249,9 +250,21 @@ export function ChangelogEntries(): JSX.Element {
                             width: 0,
                             render(_, changelog) {
                                 return (
-                                    <LemonButton size="small" status="danger" onClick={() => confirmDelete(changelog)}>
-                                        Delete
-                                    </LemonButton>
+                                    <LemonMenu
+                                        items={[
+                                            {
+                                                label: 'Edit',
+                                                onClick: () => openModal(changelog),
+                                            },
+                                            {
+                                                label: 'Delete',
+                                                status: 'danger',
+                                                onClick: () => confirmDelete(changelog),
+                                            },
+                                        ]}
+                                    >
+                                        <LemonButton size="small" icon={<IconEllipsis />} />
+                                    </LemonMenu>
                                 )
                             },
                         },
