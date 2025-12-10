@@ -266,6 +266,9 @@ export const changelogEntriesLogic = kea<changelogEntriesLogicType>([
     }),
 
     listeners(({ actions, values }) => ({
+        openModal: () => {
+            actions.loadProductItems()
+        },
         saveChangelog: async () => {
             const {
                 editingChangelog,
