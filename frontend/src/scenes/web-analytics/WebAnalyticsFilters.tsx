@@ -6,6 +6,7 @@ import { LemonSelect, Link, Tooltip } from '@posthog/lemon-ui'
 import { CompareFilter } from 'lib/components/CompareFilter/CompareFilter'
 import { DateFilter } from 'lib/components/DateFilter/DateFilter'
 import { FilterBar } from 'lib/components/FilterBar'
+import { LiveUserCount } from 'lib/components/LiveUserCount'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { LemonSegmentedSelect } from 'lib/lemon-ui/LemonSegmentedSelect'
 import { IconMonitor } from 'lib/lemon-ui/icons/icons'
@@ -18,7 +19,6 @@ import { PropertyMathType } from '~/types'
 
 import { PathCleaningToggle } from './PathCleaningToggle'
 import { TableSortingIndicator } from './TableSortingIndicator'
-import { WebAnalyticsLiveUserCount } from './WebAnalyticsLiveUserCount'
 import { WebConversionGoal } from './WebConversionGoal'
 import { WebPropertyFilters } from './WebPropertyFilters'
 import { ProductTab } from './common'
@@ -46,7 +46,7 @@ export const WebAnalyticsFilters = ({ tabs }: { tabs: JSX.Element }): JSX.Elemen
 
                     <div className="hidden ml-2 md:flex items-center gap-2">
                         <span className="text-muted-alt">|</span>
-                        <WebAnalyticsLiveUserCount />
+                        <LiveUserCount docLink="https://posthog.com/docs/web-analytics/faq#i-am-online-but-the-online-user-count-is-not-reflecting-my-user" />
                     </div>
                 </>
             }
