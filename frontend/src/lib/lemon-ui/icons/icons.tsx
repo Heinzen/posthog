@@ -1356,5 +1356,5 @@ export function IconSanta(props: LemonIconProps): JSX.Element {
 }
 
 export function IconShip(): JSX.Element {
-    return <img src={shipIcon} className="w-4 h-4" />
+    return <img src={shipIcon} className="w-5 h-5" />
 }
