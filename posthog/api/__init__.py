@@ -10,6 +10,7 @@ from posthog.batch_exports import http as batch_exports
 from posthog.settings import EE_AVAILABLE
 
 import products.logs.backend.api as logs
+import products.ship.backend.api as ship
 import products.links.backend.api as link
 import products.tasks.backend.api as tasks
 import products.endpoints.backend.api as endpoints
@@ -242,8 +243,20 @@ project_features_router = projects_router.register(
 )
 projects_router.register(
     r"product_areas",
-    early_access_feature.ProductAreaViewSet,
+    ship.ProductAreaViewSet,
     "project_product_areas",
+    ["project_id"],
+)
+projects_router.register(
+    r"product_item_stages",
+    ship.ProductItemStageViewSet,
+    "project_product_item_stages",
+    ["project_id"],
+)
+projects_router.register(
+    r"product_items",
+    ship.ProductItemViewSet,
+    "project_product_items",
     ["project_id"],
 )
 

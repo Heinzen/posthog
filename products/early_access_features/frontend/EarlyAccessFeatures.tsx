@@ -16,10 +16,11 @@ import { SceneTitleSection } from '~/layout/scenes/components/SceneTitleSection'
 import { ProductKey } from '~/queries/schema/schema-general'
 import { EarlyAccessFeatureType } from '~/types'
 
-import { ProductAreaModal } from './ProductAreaModal'
-import { ProductAreas } from './ProductAreas'
+import { ProductAreaModal } from 'products/ship/frontend/ProductAreaModal'
+import { ProductAreas } from 'products/ship/frontend/ProductAreas'
+import { productAreasLogic } from 'products/ship/frontend/productAreasLogic'
+
 import { earlyAccessFeaturesLogic } from './earlyAccessFeaturesLogic'
-import { productAreasLogic } from './productAreasLogic'
 
 export const scene: SceneExport = {
     component: EarlyAccessFeatures,

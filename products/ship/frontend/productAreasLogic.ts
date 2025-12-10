@@ -8,7 +8,7 @@ import { ProductAreaType, RoleType } from '~/types'
 import type { productAreasLogicType } from './productAreasLogicType'
 
 export const productAreasLogic = kea<productAreasLogicType>([
-    path(['products', 'earlyAccessFeatures', 'frontend', 'productAreasLogic']),
+    path(['products', 'ship', 'frontend', 'productAreasLogic']),
 
     actions({
         openModal: (productArea?: ProductAreaType) => ({ productArea }),

@@ -116,6 +116,7 @@
             "type": "revenue",
             "intents": ["revenue_analytics"]
         },
+        { "path": "Ship", "category": "Tools", "iconType": null, "type": "product_item", "intents": [] },
         { "path": "Surveys", "category": "Behavior", "iconType": "survey", "type": "survey", "intents": ["surveys"] },
         { "path": "Tasks", "category": "Unreleased", "iconType": "task", "type": "task", "intents": [] },
         {

@@ -45,9 +45,6 @@ export function ProductAreas(): JSX.Element {
                         Product areas help you organize features by team or domain. Create your first product area to
                         get started.
                     </p>
-                    <LemonButton type="primary" onClick={() => openModal()}>
-                        New product area
-                    </LemonButton>
                 </div>
             ) : (
                 <LemonTable<ProductAreaType>
