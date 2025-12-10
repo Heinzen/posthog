@@ -1,4 +1,5 @@
 import { useActions, useValues } from 'kea'
+import { useMemo } from 'react'
 
 import { LemonButton, LemonDialog, LemonTable } from '@posthog/lemon-ui'
 
@@ -9,6 +10,8 @@ import { ProductAreaType } from '~/types'
 import { ProductItems } from './ProductItems'
 import { productAreasLogic } from './productAreasLogic'
 import { productItemsLogic } from './productItemsLogic'
+
+type TableRow = ProductAreaType | { id: 'unassigned'; name: string; role_id: null; isUnassigned: true }
 
 export function ProductAreas(): JSX.Element {
     const { productAreas, productAreasLoading, roles } = useValues(productAreasLogic)
@@ -32,7 +35,8 @@ export function ProductAreas(): JSX.Element {
         })
     }
 
-    const isEmpty = productAreas.length === 0 && !productAreasLoading
+    const unassignedItems = productItems.filter((item) => !item.product_area)
+    const isEmpty = productAreas.length === 0 && unassignedItems.length === 0 && !productAreasLoading
 
     const getRoleName = (roleId: string | null): string => {
         if (!roleId) {
@@ -40,6 +44,21 @@ export function ProductAreas(): JSX.Element {
         }
         const role = roles.find((r) => r.id === roleId)
         return role?.name ?? '-'
+    }
+
+    const tableData: TableRow[] = useMemo(() => {
+        const rows: TableRow[] = []
+        if (unassignedItems.length > 0) {
+            rows.push({ id: 'unassigned', name: 'Unassigned', role_id: null, isUnassigned: true })
+        }
+        rows.push(...productAreas)
+        return rows
+    }, [productAreas, unassignedItems.length])
+
+    const isUnassignedRow = (
+        row: TableRow
+    ): row is { id: 'unassigned'; name: string; role_id: null; isUnassigned: true } => {
+        return 'isUnassigned' in row && row.isUnassigned === true
     }
 
     return (
@@ -53,28 +72,39 @@ export function ProductAreas(): JSX.Element {
                     </p>
                 </div>
             ) : (
-                <LemonTable<ProductAreaType>
-                    loading={productAreasLoading}
+                <LemonTable<TableRow>
+                    loading={productAreasLoading || productItemsLoading}
                     columns={[
                         {
                             title: 'Area',
                             key: 'name',
                             dataIndex: 'name',
-                            className: 'font-semibold',
+                            render(_, row) {
+                                return (
+                                    <span
+                                        className={`font-semibold ${isUnassignedRow(row) ? 'text-muted italic' : ''}`}
+                                    >
+                                        {row.name}
+                                    </span>
+                                )
+                            },
                             sorter: (a, b) => a.name.localeCompare(b.name),
                         },
                         {
                             title: 'Team',
                             key: 'team',
-                            render(_, productArea) {
-                                return getRoleName(productArea.role_id)
+                            render(_, row) {
+                                return getRoleName(row.role_id)
                             },
                         },
                         {
                             title: '',
                             key: 'actions',
                             width: 0,
-                            render(_, productArea) {
+                            render(_, row) {
+                                if (isUnassignedRow(row)) {
+                                    return null
+                                }
                                 return (
                                     <More
                                         overlay={
@@ -85,7 +115,7 @@ export function ProductAreas(): JSX.Element {
                                                 <LemonButton
                                                     size="small"
                                                     status="danger"
-                                                    onClick={() => confirmDeleteProductArea(productArea)}
+                                                    onClick={() => confirmDeleteProductArea(row)}
                                                     fullWidth
                                                 >
                                                     Delete
@@ -97,14 +127,22 @@ export function ProductAreas(): JSX.Element {
                             },
                         },
                     ]}
-                    dataSource={productAreas}
+                    dataSource={tableData}
                     expandable={{
                         noIndent: true,
                         expandedRowRender: function renderExpand(row) {
+                            if (isUnassignedRow(row)) {
+                                return <ProductItems items={unassignedItems} loading={productItemsLoading} />
+                            }
                             const relatedProductItems = productItems.filter((item) => item.product_area?.id === row.id)
                             return <ProductItems items={relatedProductItems} loading={productItemsLoading} />
                         },
-                        rowExpandable: (row) => productItems.some((item) => item.product_area?.id === row.id),
+                        rowExpandable: (row) => {
+                            if (isUnassignedRow(row)) {
+                                return unassignedItems.length > 0
+                            }
+                            return productItems.some((item) => item.product_area?.id === row.id)
+                        },
                     }}
                 />
             )}

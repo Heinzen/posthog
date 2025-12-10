@@ -84,7 +84,9 @@ export function ProductItemModal(): JSX.Element {
                         type="primary"
                         onClick={saveProductItem}
                         loading={isSaving}
-                        disabledReason={!modalName.trim() ? 'Name is required' : undefined}
+                        disabledReason={
+                            !modalName.trim() ? 'Name is required' : !modalStageId ? 'Stage is required' : undefined
+                        }
                     >
                         Save
                     </LemonButton>
