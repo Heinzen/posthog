@@ -203,6 +203,7 @@ export const productItemsLogic = kea<productItemsLogicType>([
                     product_item_id: productItemId,
                     status: 'draft',
                     action: modalItemType === 'bug' ? 'fix' : 'create',
+                    date: new Date().toISOString().split('T')[0], // Today's date (YYYY-MM-DD)
                 })
                 // Reload changelog entries to keep the changelog tab in sync
                 actions.loadChangelogEntries()
