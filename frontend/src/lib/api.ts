@@ -67,6 +67,7 @@ import {
     BatchExportConfigurationTestStep,
     BatchExportRun,
     BatchExportService,
+    ChangelogListResponse,
     ChangelogType,
     CohortType,
     CommentCreationParams,
@@ -3840,7 +3841,8 @@ const api = {
             date_to?: string
             status?: string
             action?: string
-        }): Promise<PaginatedResponse<ChangelogType>> {
+            include_filter_options?: boolean
+        }): Promise<ChangelogListResponse> {
             return await new ApiRequest().changelog_entries().withQueryString(filters).get()
         },
         async get(id: ChangelogType['id']): Promise<ChangelogType> {

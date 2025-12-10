@@ -211,8 +211,32 @@ class ChangelogSerializer(serializers.ModelSerializer):
 
 class ChangelogViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
     scope_object = "changelog"
-    queryset = Changelog.objects.select_related("product_item", "product_item__product_area").all()
+    queryset = Changelog.objects.select_related(
+        "product_item", "product_item__product_area", "product_item__product_area__role"
+    ).all()
     serializer_class = ChangelogSerializer
+
+    def list(self, request: Any, *args: Any, **kwargs: Any) -> Any:
+        response = super().list(request, *args, **kwargs)
+
+        include_filter_options = request.query_params.get("include_filter_options", "").lower() == "true"
+
+        if include_filter_options:
+            # Get all available filter options for this team (independent of current results)
+            all_product_areas = ProductArea.objects.filter(team_id=self.team_id).select_related("role")
+
+            product_areas_list = [{"id": str(pa.id), "name": pa.name} for pa in all_product_areas]
+
+            teams_dict: dict[str, dict[str, str]] = {}
+            for pa in all_product_areas:
+                if pa.role and str(pa.role.id) not in teams_dict:
+                    teams_dict[str(pa.role.id)] = {"id": str(pa.role.id), "name": pa.role.name}
+
+            response.data["product_areas"] = product_areas_list
+            response.data["teams"] = list(teams_dict.values())
+            response.data["actions"] = list(Changelog.Action.values)
+
+        return response
 
     def safely_get_queryset(self, queryset: Any) -> Any:
         # Filter by product area (via product item)
@@ -358,4 +382,23 @@ def changelog_entries_public(request: Request) -> JsonResponse:
 
     changelog_data = PublicChangelogSerializer(queryset, many=True).data
 
-    return cors_response(request, JsonResponse({"changelog_entries": changelog_data}))
+    response_data: dict[str, Any] = {"changelog_entries": changelog_data}
+
+    # Include filter options if requested
+    include_filter_options = request.GET.get("include_filter_options", "").lower() == "true"
+    if include_filter_options:
+        # Get all available filter options for this project (independent of current results)
+        all_product_areas = ProductArea.objects.filter(team__project_id=team.project_id).select_related("role")
+
+        product_areas_list = [{"id": str(pa.id), "name": pa.name} for pa in all_product_areas]
+
+        teams_dict: dict[str, dict[str, str]] = {}
+        for pa in all_product_areas:
+            if pa.role and str(pa.role.id) not in teams_dict:
+                teams_dict[str(pa.role.id)] = {"id": str(pa.role.id), "name": pa.role.name}
+
+        response_data["product_areas"] = product_areas_list
+        response_data["teams"] = list(teams_dict.values())
+        response_data["actions"] = list(Changelog.Action.values)
+
+    return cors_response(request, JsonResponse(response_data))
