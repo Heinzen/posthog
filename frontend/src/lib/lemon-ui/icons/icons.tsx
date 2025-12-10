@@ -6,6 +6,8 @@ import { CSSProperties, PropsWithChildren, SVGAttributes } from 'react'
 
 import { LemonBadge, LemonBadgeProps } from 'lib/lemon-ui/LemonBadge'
 
+import shipIcon from 'public/ship_icon.png'
+
 interface IconWithBadgeProps {
     content: LemonBadgeProps['content']
     status?: LemonBadgeProps['status']
@@ -1351,4 +1353,8 @@ export function IconSanta(props: LemonIconProps): JSX.Element {
             />
         </LemonIconBase>
     )
+}
+
+export function IconShip(): JSX.Element {
+    return <img src={shipIcon} className="w-5 h-5" />
 }

@@ -594,6 +594,8 @@ export const productUrls = {
         `/insights/${insightShortId}/alerts?alert_id=${alertId}`,
     alert: (alertId: string): string => `/insights?tab=alerts&alert_id=${alertId}`,
     alerts: (): string => `/insights?tab=alerts`,
+    productTours: (): string => '/product_tours',
+    productTour: (id: string): string => `/product_tours/${id}`,
     replay: (
         tab?: ReplayTabs,
         filters?: Partial<RecordingUniversalFilters>,
@@ -738,6 +740,13 @@ export const fileSystemTypes = {
         href: (ref: string) => `/ship/items/${ref}`,
         iconColor: ['var(--color-product-ship-light)', 'var(--color-product-ship-dark)'] as FileSystemIconColor,
         filterKey: 'product_item',
+    },
+    product_tour: {
+        name: 'Product tour',
+        iconType: 'product_tour',
+        href: (ref: string) => urls.productTour(ref),
+        iconColor: ['var(--color-product-surveys-light)'],
+        filterKey: 'product_tour',
     },
     revenue: {
         name: 'Revenue',
@@ -927,6 +936,13 @@ export const getTreeItemsNew = (): FileSystemImport[] => [
         flag: FEATURE_FLAGS.LINKS,
     },
     { path: `Notebook`, type: 'notebook', href: urls.notebook('new'), iconType: 'notebook' },
+    {
+        path: `Product tour`,
+        type: 'product_tour',
+        href: urls.productTour('new'),
+        iconType: 'product_tour',
+        iconColor: ['var(--color-product-surveys-light)'] as FileSystemIconColor,
+    },
     {
         path: `Survey`,
         type: 'survey',
@@ -1145,6 +1161,17 @@ export const getTreeItemsProducts = (): FileSystemImport[] => [
         iconColor: ['var(--color-product-product-analytics-light)'],
         sceneKey: 'SavedInsights',
         sceneKeys: ['SavedInsights', 'Insight'],
+    },
+    {
+        path: 'Product tours',
+        category: 'Behavior',
+        type: 'product_tour',
+        href: urls.productTours(),
+        iconType: 'product_tour',
+        iconColor: ['var(--color-product-surveys-light)'] as FileSystemIconColor,
+        sceneKey: 'ProductTours',
+        sceneKeys: ['ProductTour', 'ProductTours'],
+        flag: FEATURE_FLAGS.PRODUCT_TOURS,
     },
     {
         path: 'Revenue analytics',

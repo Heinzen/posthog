@@ -2716,6 +2716,7 @@ export type FileSystemIconType =
     | 'heatmap'
     | 'session_replay'
     | 'survey'
+    | 'product_tour'
     | 'user_interview'
     | 'early_access_feature'
     | 'experiment'
@@ -2757,6 +2758,7 @@ export type FileSystemIconType =
     | 'search'
     | 'folder'
     | 'folder_open'
+    | 'ship'
 
 export interface FileSystemImport extends Omit<FileSystemEntry, 'id'> {
     id?: string

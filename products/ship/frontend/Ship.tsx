@@ -1,4 +1,4 @@
-import { useActions } from 'kea'
+import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
 import { LemonButton } from '@posthog/lemon-ui'
@@ -30,12 +30,13 @@ export function Ship(): JSX.Element {
     const { openModal: openProductAreaModal } = useActions(productAreasLogic)
     const { openModal: openProductItemModal } = useActions(productItemsLogic)
     const { openModal: openChangelogModal } = useActions(changelogsLogic)
+    const { productItems, productItemsLoading } = useValues(productItemsLogic)
 
     const tabs: LemonTab<ShipTab>[] = [
         {
             key: 'items',
             label: 'Items',
-            content: <ProductItems />,
+            content: <ProductItems items={productItems} loading={productItemsLoading} />,
         },
         {
             key: 'product_areas',
