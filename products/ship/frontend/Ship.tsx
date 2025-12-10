@@ -1,4 +1,4 @@
-import { useActions, useValues } from 'kea'
+import { useActions } from 'kea'
 import { useState } from 'react'
 
 import { LemonButton } from '@posthog/lemon-ui'
@@ -14,7 +14,6 @@ import { Changelogs } from './Changelogs'
 import { ProductAreaModal } from './ProductAreaModal'
 import { ProductAreas } from './ProductAreas'
 import { ProductItemModal } from './ProductItemModal'
-import { ProductItems } from './ProductItems'
 import { changelogsLogic } from './changelogsLogic'
 import { productAreasLogic } from './productAreasLogic'
 import { productItemsLogic } from './productItemsLogic'
@@ -23,24 +22,18 @@ export const scene: SceneExport = {
     component: Ship,
 }
 
-type ShipTab = 'items' | 'product_areas' | 'changelog'
+type ShipTab = 'ownership' | 'changelog'
 
 export function Ship(): JSX.Element {
-    const [activeTab, setActiveTab] = useState<ShipTab>('items')
+    const [activeTab, setActiveTab] = useState<ShipTab>('ownership')
     const { openModal: openProductAreaModal } = useActions(productAreasLogic)
     const { openModal: openProductItemModal } = useActions(productItemsLogic)
     const { openModal: openChangelogModal } = useActions(changelogsLogic)
-    const { productItems, productItemsLoading } = useValues(productItemsLogic)
 
     const tabs: LemonTab<ShipTab>[] = [
         {
-            key: 'items',
-            label: 'Items',
-            content: <ProductItems items={productItems} loading={productItemsLoading} />,
-        },
-        {
-            key: 'product_areas',
-            label: 'Product areas',
+            key: 'ownership',
+            label: 'Ownership',
             content: <ProductAreas />,
         },
         {
@@ -50,31 +43,6 @@ export function Ship(): JSX.Element {
         },
     ]
 
-    const getActions = (): JSX.Element | undefined => {
-        if (activeTab === 'items') {
-            return (
-                <LemonButton size="small" type="primary" onClick={() => openProductItemModal()}>
-                    New item
-                </LemonButton>
-            )
-        }
-        if (activeTab === 'product_areas') {
-            return (
-                <LemonButton size="small" type="primary" onClick={() => openProductAreaModal()}>
-                    New product area
-                </LemonButton>
-            )
-        }
-        if (activeTab === 'changelog') {
-            return (
-                <LemonButton size="small" type="primary" onClick={() => openChangelogModal()}>
-                    New changelog entry
-                </LemonButton>
-            )
-        }
-        return undefined
-    }
-
     return (
         <SceneContent>
             <SceneTitleSection
@@ -83,7 +51,31 @@ export function Ship(): JSX.Element {
                 resourceType={{
                     type: 'ship',
                 }}
-                actions={getActions()}
+                actions={
+                    activeTab === 'ownership' ? (
+                        <LemonButton
+                            size="small"
+                            type="primary"
+                            onClick={() => openProductItemModal()}
+                            sideAction={{
+                                dropdown: {
+                                    placement: 'bottom-end',
+                                    overlay: (
+                                        <LemonButton size="small" onClick={() => openProductAreaModal()}>
+                                            New product area
+                                        </LemonButton>
+                                    ),
+                                },
+                            }}
+                        >
+                            New feature
+                        </LemonButton>
+                    ) : (
+                        <LemonButton size="small" type="primary" onClick={() => openChangelogModal()}>
+                            New changelog entry
+                        </LemonButton>
+                    )
+                }
             />
             <LemonTabs activeKey={activeTab} onChange={setActiveTab} tabs={tabs} />
             <ProductAreaModal />
