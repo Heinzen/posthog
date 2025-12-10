@@ -16,6 +16,7 @@ export const productItemsLogic = kea<productItemsLogicType>([
 
     connect({
         actions: [changelogEntriesLogic, ['loadChangelogEntries']],
+        values: [changelogEntriesLogic, ['changelogEntries']],
     }),
 
     actions({
@@ -152,6 +153,15 @@ export const productItemsLogic = kea<productItemsLogicType>([
             (stages, stageId): boolean => {
                 const stage = stages.find((s) => s.id === stageId)
                 return stage?.name.toLowerCase() === 'released'
+            },
+        ],
+        productItemHasChangelog: [
+            (s) => [s.editingProductItem, s.changelogEntries],
+            (editingProductItem, changelogEntries): boolean => {
+                if (!editingProductItem) {
+                    return false
+                }
+                return changelogEntries.some((entry) => entry.product_item?.id === editingProductItem.id)
             },
         ],
     }),

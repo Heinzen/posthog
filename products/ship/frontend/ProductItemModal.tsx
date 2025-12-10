@@ -32,6 +32,7 @@ export function ProductItemModal(): JSX.Element {
         productAreas,
         stagesForCurrentType,
         isReleasedStageSelected,
+        productItemHasChangelog,
         isSaving,
     } = useValues(productItemsLogic)
     const {
@@ -134,6 +135,9 @@ export function ProductItemModal(): JSX.Element {
                             checked={modalCreateChangelog}
                             onChange={setModalCreateChangelog}
                             label="Create changelog entry (draft)"
+                            disabledReason={
+                                productItemHasChangelog ? 'This product item already has a changelog entry' : undefined
+                            }
                         />
                     </div>
                 )}
