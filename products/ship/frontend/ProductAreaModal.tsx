@@ -1,7 +1,9 @@
 import { useActions, useValues } from 'kea'
+import { router } from 'kea-router'
 
-import { LemonButton, LemonInput, LemonModal, LemonSelect } from '@posthog/lemon-ui'
+import { LemonButton, LemonInput, LemonModal, LemonSelect, LemonSelectOptions } from '@posthog/lemon-ui'
 
+import { urls } from 'scenes/urls'
 import { userLogic } from 'scenes/userLogic'
 
 import { AvailableFeature, RoleType } from '~/types'
@@ -16,9 +18,9 @@ export function ProductAreaModal(): JSX.Element {
     const isEditing = !!editingProductArea
     const hasRolesFeature = hasAvailableFeature(AvailableFeature.ROLE_BASED_ACCESS)
 
-    const roleOptions = [
-        { value: null, label: 'No team' },
+    const roleOptions: LemonSelectOptions<RoleType> = [
         ...roles.map((role: RoleType) => ({ value: role.id, label: role.name })),
+        { value: undefined, label: 'Create a role' },
     ]
 
     return (
@@ -48,12 +50,18 @@ export function ProductAreaModal(): JSX.Element {
                     <LemonInput placeholder="e.g. Experiments" value={modalName} onChange={setModalName} autoFocus />
                 </div>
                 <div>
-                    <label className="font-semibold">Team</label>
+                    <label className="font-semibold">Role</label>
                     <LemonSelect
                         options={roleOptions}
                         value={modalRoleId}
-                        onChange={setModalRoleId}
-                        placeholder="Select a team"
+                        onChange={(value) => {
+                            if (value === undefined) {
+                                router.actions.push(urls.settings('organization-roles'))
+                            } else {
+                                setModalRoleId(value)
+                            }
+                        }}
+                        placeholder="Select a role"
                         fullWidth
                         disabledReason={
                             !hasRolesFeature ? 'Role-based access requires an enterprise license' : undefined

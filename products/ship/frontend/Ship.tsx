@@ -20,10 +20,15 @@ export const scene: SceneExport = {
 type ShipTab = 'items' | 'product_areas'
 
 export function Ship(): JSX.Element {
-    const [activeTab, setActiveTab] = useState<ShipTab>('items')
+    const [activeTab, setActiveTab] = useState<ShipTab>('product_areas')
     const { openModal } = useActions(productAreasLogic)
 
     const tabs: LemonTab<ShipTab>[] = [
+        {
+            key: 'product_areas',
+            label: 'Product areas',
+            content: <ProductAreas />,
+        },
         {
             key: 'items',
             label: 'Items',
@@ -33,11 +38,6 @@ export function Ship(): JSX.Element {
                     <p className="text-muted">Track features and bugs through their development lifecycle.</p>
                 </div>
             ),
-        },
-        {
-            key: 'product_areas',
-            label: 'Product areas',
-            content: <ProductAreas />,
         },
     ]
 
