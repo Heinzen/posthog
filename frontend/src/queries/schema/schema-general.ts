@@ -2758,6 +2758,7 @@ export type FileSystemIconType =
     | 'search'
     | 'folder'
     | 'folder_open'
+    | 'ship'
 
 export interface FileSystemImport extends Omit<FileSystemEntry, 'id'> {
     id?: string

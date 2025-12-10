@@ -47,6 +47,7 @@ import {
     IconWarning,
 } from '@posthog/icons'
 
+import { IconShip } from 'lib/lemon-ui/icons'
 import { urls } from 'scenes/urls'
 
 import {
@@ -267,6 +268,10 @@ const iconTypes: Record<FileSystemIconType, { icon: JSX.Element; iconColor?: Fil
     },
     folder_open: {
         icon: <IconFolderOpen />,
+    },
+    ship: {
+        icon: <IconShip />,
+        iconColor: ['var(--color-product-ship-light)', 'var(--color-product-ship-dark)'],
     },
 }
 
