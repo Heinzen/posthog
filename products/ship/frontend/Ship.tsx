@@ -12,8 +12,8 @@ import { SceneTitleSection } from '~/layout/scenes/components/SceneTitleSection'
 import { ChangelogEntries } from './ChangelogEntries'
 import { ChangelogModal } from './ChangelogModal'
 import { ProductAreaModal } from './ProductAreaModal'
-import { ProductAreas } from './ProductAreas'
 import { ProductItemModal } from './ProductItemModal'
+import { ProductItems } from './ProductItems'
 import { changelogEntriesLogic } from './changelogEntriesLogic'
 import { productAreasLogic } from './productAreasLogic'
 import { productItemsLogic } from './productItemsLogic'
@@ -34,7 +34,7 @@ export function Ship(): JSX.Element {
         {
             key: 'ownership',
             label: 'Ownership',
-            content: <ProductAreas />,
+            content: <ProductItems />,
         },
         {
             key: 'changelog',

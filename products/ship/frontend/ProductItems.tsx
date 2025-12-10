@@ -9,11 +9,14 @@ import { membersLogic } from 'scenes/organization/membersLogic'
 
 import { ProductItemType } from '~/types'
 
+import { productAreasLogic } from './productAreasLogic'
 import { productItemsLogic } from './productItemsLogic'
 
-export function ProductItems({ items, loading }: { items: any; loading: boolean }): JSX.Element {
+export function ProductItems(): JSX.Element {
+    const { productItems, productItemsLoading } = useValues(productItemsLogic)
     const { deleteProductItem, openModal } = useActions(productItemsLogic)
     const { sortedMembers } = useValues(membersLogic)
+    const { productAreas, roles } = useValues(productAreasLogic)
 
     const confirmDeleteProductItem = (productItem: ProductItemType): void => {
         LemonDialog.open({
@@ -50,9 +53,7 @@ export function ProductItems({ items, loading }: { items: any; loading: boolean 
 
     return (
         <LemonTable<ProductItemType>
-            loading={loading}
-            embedded
-            showHeader={true}
+            loading={productItemsLoading}
             columns={[
                 {
                     title: 'Feature',
@@ -69,6 +70,22 @@ export function ProductItems({ items, loading }: { items: any; loading: boolean 
                         )
                     },
                     sorter: (a, b) => a.name.localeCompare(b.name),
+                },
+                {
+                    title: 'Area',
+                    key: 'area',
+                    render(_, productItem) {
+                        return productItem.product_area?.name
+                    },
+                },
+                {
+                    title: 'Owner',
+                    key: 'owner',
+                    render(_, productItem) {
+                        const area = productAreas.find((area) => area.id === productItem.product_area?.id)
+                        const role = roles.find((r) => r.id === area?.role_id)
+                        return role?.name ?? 'Unassigned'
+                    },
                 },
                 {
                     title: 'Contributors',
@@ -108,7 +125,7 @@ export function ProductItems({ items, loading }: { items: any; loading: boolean 
                     },
                 },
             ]}
-            dataSource={items}
+            dataSource={productItems}
         />
     )
 }

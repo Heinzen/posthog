@@ -6,14 +6,11 @@ import { More } from 'lib/lemon-ui/LemonButton/More'
 
 import { ProductAreaType } from '~/types'
 
-import { ProductItems } from './ProductItems'
 import { productAreasLogic } from './productAreasLogic'
-import { productItemsLogic } from './productItemsLogic'
 
 export function ProductAreas(): JSX.Element {
     const { productAreas, productAreasLoading, roles } = useValues(productAreasLogic)
     const { deleteProductArea, openModal } = useActions(productAreasLogic)
-    const { productItems, productItemsLoading } = useValues(productItemsLogic)
 
     const confirmDeleteProductArea = (productArea: ProductAreaType): void => {
         LemonDialog.open({
@@ -98,14 +95,6 @@ export function ProductAreas(): JSX.Element {
                         },
                     ]}
                     dataSource={productAreas}
-                    expandable={{
-                        noIndent: true,
-                        expandedRowRender: function renderExpand(row) {
-                            const relatedProductItems = productItems.filter((item) => item.product_area?.id === row.id)
-                            return <ProductItems items={relatedProductItems} loading={productItemsLoading} />
-                        },
-                        rowExpandable: (row) => productItems.some((item) => item.product_area?.id === row.id),
-                    }}
                 />
             )}
         </>
