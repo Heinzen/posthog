@@ -1,5 +1,4 @@
-import { useActions } from 'kea'
-import { useState } from 'react'
+import { useActions, useValues } from 'kea'
 
 import { LemonButton } from '@posthog/lemon-ui'
 
@@ -17,15 +16,16 @@ import { ProductItemModal } from './ProductItemModal'
 import { changelogEntriesLogic } from './changelogEntriesLogic'
 import { productAreasLogic } from './productAreasLogic'
 import { productItemsLogic } from './productItemsLogic'
+import { ShipTab, shipSceneLogic } from './shipSceneLogic'
 
 export const scene: SceneExport = {
     component: Ship,
+    logic: shipSceneLogic,
 }
 
-type ShipTab = 'ownership' | 'changelog'
-
 export function Ship(): JSX.Element {
-    const [activeTab, setActiveTab] = useState<ShipTab>('ownership')
+    const { activeTab } = useValues(shipSceneLogic)
+    const { setActiveTab } = useActions(shipSceneLogic)
     const { openModal: openProductAreaModal } = useActions(productAreasLogic)
     const { openModal: openProductItemModal } = useActions(productItemsLogic)
     const { openModal: openChangelogModal } = useActions(changelogEntriesLogic)

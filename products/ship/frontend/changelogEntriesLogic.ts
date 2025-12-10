@@ -293,6 +293,7 @@ export const changelogEntriesLogic = kea<changelogEntriesLogicType>([
                 await api.changelog_entries.create(data)
             }
             actions.loadChangelogEntries()
+            actions.loadProductItems()
             actions.closeModal()
         },
         setModalProductItemId: ({ productItemId }) => {
@@ -330,6 +331,10 @@ export const changelogEntriesLogic = kea<changelogEntriesLogicType>([
         },
         clearFilters: () => {
             actions.loadChangelogEntries()
+        },
+        deleteChangelogSuccess: () => {
+            // Reload product items so the dropdown updates (deleted changelog's product item becomes available again)
+            actions.loadProductItems()
         },
     })),
 

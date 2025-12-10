@@ -1,14 +1,22 @@
-import { actions, afterMount, kea, listeners, path, reducers, selectors } from 'kea'
+import { actions, afterMount, connect, kea, listeners, path, reducers, selectors } from 'kea'
 import { loaders } from 'kea-loaders'
+import { router } from 'kea-router'
 
 import api from 'lib/api'
+import { lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
+import { urls } from 'scenes/urls'
 
-import { ProductAreaType, ProductItemStageType, ProductItemType } from '~/types'
+import { ChangelogType, ProductAreaType, ProductItemStageType, ProductItemType } from '~/types'
 
+import { changelogEntriesLogic } from './changelogEntriesLogic'
 import type { productItemsLogicType } from './productItemsLogicType'
 
 export const productItemsLogic = kea<productItemsLogicType>([
     path(['products', 'ship', 'frontend', 'productItemsLogic']),
+
+    connect({
+        actions: [changelogEntriesLogic, ['loadChangelogEntries']],
+    }),
 
     actions({
         openModal: (productItem?: ProductItemType) => ({ productItem }),
@@ -177,18 +185,34 @@ export const productItemsLogic = kea<productItemsLogicType>([
                 productItemId = newItem.id
             }
 
+            let createdChangelog: ChangelogType | null = null
             if (modalCreateChangelog) {
-                await api.changelog_entries.create({
+                createdChangelog = await api.changelog_entries.create({
                     name: modalName,
                     description: modalDescription,
                     product_item_id: productItemId,
                     status: 'draft',
                     action: modalItemType === 'bug' ? 'fix' : 'create',
                 })
+                // Reload changelog entries to keep the changelog tab in sync
+                actions.loadChangelogEntries()
             }
 
             actions.loadProductItems()
             actions.closeModal()
+
+            if (createdChangelog) {
+                lemonToast.success('Changelog draft created', {
+                    button: {
+                        label: 'Edit',
+                        action: () =>
+                            router.actions.push(urls.ship(), {
+                                tab: 'changelog',
+                                changelog_id: createdChangelog.id,
+                            }),
+                    },
+                })
+            }
         },
         setModalItemType: ({ itemType }) => {
             const stagesForType = values.productItemStages.filter((stage) => stage.item_type === itemType)
