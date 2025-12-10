@@ -158,3 +158,60 @@ class ProductItem(FileSystemSyncMixin, RootTeamMixin, UUIDModel):
             },
             should_delete=False,
         )
+
+
+class Changelog(FileSystemSyncMixin, RootTeamMixin, UUIDModel):
+    class Meta:
+        db_table = "posthog_changelog"
+        managed = True
+
+    class Action(models.TextChoices):
+        CREATE = "create", "create"
+        DELETE = "delete", "delete"
+        FIX = "fix", "fix"
+        IMPROVE = "improve", "improve"
+        RESTORE = "restore", "restore"
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "draft"
+        PUBLIC = "public", "public"
+        PRIVATE = "private", "private"
+
+    team = models.ForeignKey(
+        "posthog.Team",
+        on_delete=models.CASCADE,
+        related_name="changelogs",
+        related_query_name="changelog",
+    )
+
+    name = models.CharField(max_length=200)
+    created_at = models.DateTimeField(auto_now_add=True)
+    date = models.DateTimeField(null=True, blank=True)
+    action = models.CharField(max_length=40, choices=Action.choices)
+    description = models.TextField(blank=True)
+    status = models.CharField(max_length=40, choices=Status.choices)
+    product_item = models.OneToOneField(ProductItem, on_delete=models.CASCADE)
+
+    def __str__(self) -> str:
+        return self.name
+
+    __repr__ = sane_repr("id", "name", "team_id")
+
+    @classmethod
+    def get_file_system_unfiled(cls, team: "Team") -> QuerySet["Changelog"]:
+        base_qs = cls.objects.filter(team=team)
+        return cls._filter_unfiled_queryset(base_qs, team, type="changelog", ref_field="id")
+
+    def get_file_system_representation(self) -> FileSystemRepresentation:
+        return FileSystemRepresentation(
+            base_folder=self._get_assigned_folder("Unfiled/Changelog"),
+            type="changelog",
+            ref=str(self.id),
+            name=self.name or "Untitled",
+            href=f"/changelogs/{self.id}",
+            meta={
+                "created_at": str(self.created_at),
+                "created_by": None,
+            },
+            should_delete=False,
+        )

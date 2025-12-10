@@ -3677,6 +3677,20 @@ export interface ProductItemType {
     updated_at: string
 }
 
+export type ChangelogAction = 'create' | 'delete' | 'fix' | 'improve' | 'restore'
+export type ChangelogStatus = 'draft' | 'public' | 'private'
+
+export interface ChangelogType {
+    id: string
+    name: string
+    date: string | null
+    action: ChangelogAction
+    description: string
+    status: ChangelogStatus
+    product_item: { id: string; name: string }
+    created_at: string
+}
+
 export interface UserBlastRadiusType {
     users_affected: number
     total_users: number
@@ -4683,6 +4697,7 @@ export type APIScopeObject =
     | 'alert'
     | 'annotation'
     | 'batch_export'
+    | 'changelog'
     | 'cohort'
     | 'dashboard'
     | 'dashboard_template'

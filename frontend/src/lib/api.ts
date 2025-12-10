@@ -67,6 +67,7 @@ import {
     BatchExportConfigurationTestStep,
     BatchExportRun,
     BatchExportService,
+    ChangelogType,
     CohortType,
     CommentCreationParams,
     CommentType,
@@ -1039,6 +1040,15 @@ export class ApiRequest {
 
     public productItemStage(id: ProductItemStageType['id'], teamId?: TeamType['id']): ApiRequest {
         return this.productItemStages(teamId).addPathComponent(id)
+    }
+
+    // # Changelogs
+    public changelogs(teamId?: TeamType['id']): ApiRequest {
+        return this.projectsDetail(teamId).addPathComponent('changelogs')
+    }
+
+    public changelog(id: ChangelogType['id'], teamId?: TeamType['id']): ApiRequest {
+        return this.changelogs(teamId).addPathComponent(id)
     }
 
     // # User interviews
@@ -3808,6 +3818,32 @@ const api = {
         },
         async delete(id: ProductItemStageType['id']): Promise<void> {
             await new ApiRequest().productItemStage(id).delete()
+        },
+    },
+
+    changelogs: {
+        async list(filters?: {
+            product_area_id?: string
+            team_id?: string
+            role_id?: string
+            date_from?: string
+            date_to?: string
+            status?: string
+            action?: string
+        }): Promise<PaginatedResponse<ChangelogType>> {
+            return await new ApiRequest().changelogs().withQueryString(filters).get()
+        },
+        async get(id: ChangelogType['id']): Promise<ChangelogType> {
+            return await new ApiRequest().changelog(id).get()
+        },
+        async create(data: Partial<ChangelogType>): Promise<ChangelogType> {
+            return await new ApiRequest().changelogs().create({ data })
+        },
+        async update(id: ChangelogType['id'], data: Partial<ChangelogType>): Promise<ChangelogType> {
+            return await new ApiRequest().changelog(id).update({ data })
+        },
+        async delete(id: ChangelogType['id']): Promise<void> {
+            await new ApiRequest().changelog(id).delete()
         },
     },
 

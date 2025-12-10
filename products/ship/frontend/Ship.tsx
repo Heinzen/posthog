@@ -9,10 +9,13 @@ import { SceneExport } from 'scenes/sceneTypes'
 import { SceneContent } from '~/layout/scenes/components/SceneContent'
 import { SceneTitleSection } from '~/layout/scenes/components/SceneTitleSection'
 
+import { ChangelogModal } from './ChangelogModal'
+import { Changelogs } from './Changelogs'
 import { ProductAreaModal } from './ProductAreaModal'
 import { ProductAreas } from './ProductAreas'
 import { ProductItemModal } from './ProductItemModal'
 import { ProductItems } from './ProductItems'
+import { changelogsLogic } from './changelogsLogic'
 import { productAreasLogic } from './productAreasLogic'
 import { productItemsLogic } from './productItemsLogic'
 
@@ -20,12 +23,13 @@ export const scene: SceneExport = {
     component: Ship,
 }
 
-type ShipTab = 'items' | 'product_areas'
+type ShipTab = 'items' | 'product_areas' | 'changelog'
 
 export function Ship(): JSX.Element {
     const [activeTab, setActiveTab] = useState<ShipTab>('items')
     const { openModal: openProductAreaModal } = useActions(productAreasLogic)
     const { openModal: openProductItemModal } = useActions(productItemsLogic)
+    const { openModal: openChangelogModal } = useActions(changelogsLogic)
 
     const tabs: LemonTab<ShipTab>[] = [
         {
@@ -37,6 +41,11 @@ export function Ship(): JSX.Element {
             key: 'product_areas',
             label: 'Product areas',
             content: <ProductAreas />,
+        },
+        {
+            key: 'changelog',
+            label: 'Changelog',
+            content: <Changelogs />,
         },
     ]
 
@@ -52,6 +61,13 @@ export function Ship(): JSX.Element {
             return (
                 <LemonButton size="small" type="primary" onClick={() => openProductAreaModal()}>
                     New product area
+                </LemonButton>
+            )
+        }
+        if (activeTab === 'changelog') {
+            return (
+                <LemonButton size="small" type="primary" onClick={() => openChangelogModal()}>
+                    New changelog entry
                 </LemonButton>
             )
         }
@@ -71,6 +87,7 @@ export function Ship(): JSX.Element {
             <LemonTabs activeKey={activeTab} onChange={setActiveTab} tabs={tabs} />
             <ProductAreaModal />
             <ProductItemModal />
+            <ChangelogModal />
         </SceneContent>
     )
 }

@@ -19,6 +19,7 @@ export const API_SCOPES: APIScope[] = [
     { key: 'alert', objectPlural: 'alerts' },
     { key: 'annotation', objectPlural: 'annotations' },
     { key: 'batch_export', objectPlural: 'batch exports' },
+    { key: 'changelog', objectPlural: 'changelogs' },
     { key: 'cohort', objectPlural: 'cohorts' },
     { key: 'dashboard', objectPlural: 'dashboards' },
     { key: 'dashboard_template', objectPlural: 'dashboard templates' },

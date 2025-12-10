@@ -259,6 +259,12 @@ projects_router.register(
     "project_product_items",
     ["project_id"],
 )
+projects_router.register(
+    r"changelogs",
+    ship.ChangelogViewSet,
+    "project_changelogs",
+    ["project_id"],
+)
 
 # Tasks endpoints
 project_tasks_router = projects_router.register(r"tasks", tasks.TaskViewSet, "project_tasks", ["team_id"])

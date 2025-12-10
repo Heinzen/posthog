@@ -16,6 +16,7 @@ APIScopeObject = Literal[
     "annotation",
     "batch_export",
     "batch_import",
+    "changelog",
     "cohort",
     "dashboard",
     "dashboard_template",

@@ -46,6 +46,7 @@ from posthog.oauth2_urls import urlpatterns as oauth2_urls
 from posthog.temporal.codec_server import decode_payloads
 
 from products.early_access_features.backend.api import early_access_features
+from products.ship.backend.api import changelogs_public
 
 from .utils import opt_slash_path, render_template
 from .views import (
@@ -184,6 +185,7 @@ urlpatterns = [
     opt_slash_path("api/user/redirect_to_website", user.redirect_to_website),
     opt_slash_path("api/user/test_slack_webhook", user.test_slack_webhook),
     opt_slash_path("api/early_access_features", early_access_features),
+    opt_slash_path("api/changelogs", changelogs_public),
     opt_slash_path("api/web_experiments", web_experiments),
     opt_slash_path("api/surveys", surveys),
     re_path(r"^external_surveys/(?P<survey_id>[^/]+)/?$", public_survey_page),

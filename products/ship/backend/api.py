@@ -1,15 +1,23 @@
 from typing import Any
 
-from rest_framework import serializers, viewsets
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+
+from rest_framework import serializers, status, viewsets
+from rest_framework.request import Request
 
 from posthog.api.routing import TeamAndOrgViewSetMixin
+from posthog.api.utils import get_token
+from posthog.exceptions import generate_exception_response
+from posthog.models.team.team import Team
 from posthog.settings import EE_AVAILABLE
+from posthog.utils_cors import cors_response
 
 from products.early_access_features.backend.models import EarlyAccessFeature
 
 from ee.models.rbac.role import Role
 
-from .models import ProductArea, ProductItem, ProductItemStage
+from .models import Changelog, ProductArea, ProductItem, ProductItemStage
 
 
 class ProductAreaSerializer(serializers.ModelSerializer):
@@ -159,3 +167,192 @@ class ProductItemViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
     scope_object = "product_item"
     queryset = ProductItem.objects.select_related("stage", "product_area", "early_access_feature").all()
     serializer_class = ProductItemSerializer
+
+
+class MinimalProductItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductItem
+        fields = ["id", "name"]
+        read_only_fields = fields
+
+
+class ChangelogSerializer(serializers.ModelSerializer):
+    product_item = MinimalProductItemSerializer(read_only=True)
+    product_item_id = serializers.UUIDField(write_only=True)
+
+    class Meta:
+        model = Changelog
+        fields = [
+            "id",
+            "name",
+            "date",
+            "action",
+            "description",
+            "status",
+            "product_item",
+            "product_item_id",
+            "created_at",
+        ]
+        read_only_fields = ["id", "created_at"]
+
+    def validate_product_item_id(self, value: str) -> str:
+        team_id = self.context["team_id"]
+        if not ProductItem.objects.filter(id=value, team_id=team_id).exists():
+            raise serializers.ValidationError("Product item does not exist for this team.")
+        return value
+
+    def create(self, validated_data: dict[str, Any]) -> Changelog:
+        validated_data["team_id"] = self.context["team_id"]
+        return super().create(validated_data)
+
+
+class ChangelogViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
+    scope_object = "changelog"
+    queryset = Changelog.objects.select_related("product_item", "product_item__product_area").all()
+    serializer_class = ChangelogSerializer
+
+    def safely_get_queryset(self, queryset: Any) -> Any:
+        # Filter by product area (via product item)
+        product_area_id = self.request.query_params.get("product_area_id")
+        if product_area_id:
+            queryset = queryset.filter(product_item__product_area_id=product_area_id)
+
+        # Filter by role (via product area)
+        role_id = self.request.query_params.get("role_id")
+        if role_id:
+            queryset = queryset.filter(product_item__product_area__role_id=role_id)
+
+        # Filter by date range
+        date_from = self.request.query_params.get("date_from")
+        if date_from:
+            queryset = queryset.filter(date__gte=date_from)
+
+        date_to = self.request.query_params.get("date_to")
+        if date_to:
+            queryset = queryset.filter(date__lte=date_to)
+
+        # Filter by status
+        status = self.request.query_params.get("status")
+        if status:
+            queryset = queryset.filter(status=status)
+
+        # Filter by action
+        action = self.request.query_params.get("action")
+        if action:
+            queryset = queryset.filter(action=action)
+
+        # Filter by team (via product area role)
+        team_filter = self.request.query_params.get("team_id")
+        if team_filter:
+            queryset = queryset.filter(product_item__product_area__role_id=team_filter)
+
+        return queryset
+
+
+class PublicProductItemSerializer(serializers.ModelSerializer):
+    product_area = serializers.SerializerMethodField()
+    team = serializers.SerializerMethodField()
+    role = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ProductItem
+        fields = ["id", "name", "description", "product_area", "team", "role"]
+        read_only_fields = fields
+
+    def get_product_area(self, obj: ProductItem) -> dict[str, Any] | None:
+        if obj.product_area:
+            return {"id": str(obj.product_area.id), "name": obj.product_area.name}
+        return None
+
+    def get_team(self, obj: ProductItem) -> dict[str, Any] | None:
+        if obj.product_area and obj.product_area.role:
+            return {"id": str(obj.product_area.role.id), "name": obj.product_area.role.name}
+        return None
+
+    def get_role(self, obj: ProductItem) -> dict[str, Any] | None:
+        if obj.product_area and obj.product_area.role:
+            return {"id": str(obj.product_area.role.id), "name": obj.product_area.role.name}
+        return None
+
+
+class PublicChangelogSerializer(serializers.ModelSerializer):
+    product_item = PublicProductItemSerializer(read_only=True)
+
+    class Meta:
+        model = Changelog
+        fields = [
+            "id",
+            "name",
+            "date",
+            "action",
+            "description",
+            "product_item",
+        ]
+        read_only_fields = fields
+
+
+@csrf_exempt
+def changelogs_public(request: Request) -> JsonResponse:
+    token = get_token(None, request)
+
+    if not token:
+        return cors_response(
+            request,
+            generate_exception_response(
+                "changelogs",
+                "API key not provided. You can find your project API key in PostHog project settings.",
+                type="authentication_error",
+                code="missing_api_key",
+                status_code=status.HTTP_401_UNAUTHORIZED,
+            ),
+        )
+
+    team = Team.objects.get_team_from_cache_or_token(token)
+    if team is None:
+        return cors_response(
+            request,
+            generate_exception_response(
+                "changelogs",
+                "Project API key invalid. You can find your project API key in PostHog project settings.",
+                type="authentication_error",
+                code="invalid_api_key",
+                status_code=status.HTTP_401_UNAUTHORIZED,
+            ),
+        )
+
+    queryset = Changelog.objects.filter(
+        team__project_id=team.project_id,
+        status=Changelog.Status.PUBLIC,
+    ).select_related(
+        "product_item",
+        "product_item__product_area",
+        "product_item__product_area__role",
+    )
+
+    # Filter by date range
+    date_from = request.GET.get("date_from")
+    if date_from:
+        queryset = queryset.filter(date__gte=date_from)
+
+    date_to = request.GET.get("date_to")
+    if date_to:
+        queryset = queryset.filter(date__lte=date_to)
+
+    # Filter by product area
+    product_area_id = request.GET.get("product_area_id")
+    if product_area_id:
+        queryset = queryset.filter(product_item__product_area_id=product_area_id)
+
+    # Filter by team (role)
+    team_filter = request.GET.get("team_id")
+    if team_filter:
+        queryset = queryset.filter(product_item__product_area__role_id=team_filter)
+
+    # Filter by action
+    action = request.GET.get("action")
+    if action:
+        queryset = queryset.filter(action=action)
+
+    changelog_data = PublicChangelogSerializer(queryset, many=True).data
+
+    return cors_response(request, JsonResponse({"changelogs": changelog_data}))
