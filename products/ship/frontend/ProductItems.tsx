@@ -131,22 +131,7 @@ export function ProductItems(): JSX.Element {
 }
 
 function getOptionIndex(stage: string): LemonTagType {
-    const options: LemonTagType[] = [
-        'primary',
-        'option',
-        'highlight',
-        'warning',
-        'danger',
-        'success',
-        'default',
-        'muted',
-        'completion',
-        'caution',
-    ]
-    let hash = 0
-    for (let i = 0; i < stage.length; i++) {
-        hash = (hash * 31 + stage.charCodeAt(i)) >>> 0 // simple string hash
-    }
-    const index = hash % options.length
+    const options: LemonTagType[] = ['primary', 'option', 'highlight', 'success', 'completion']
+    const index = stage.name.length % options.length
     return options[index]
 }
