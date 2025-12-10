@@ -153,9 +153,9 @@ import {
     PluginConfigWithPluginInfoNew,
     PluginLogEntry,
     ProductAreaType,
-    ProductTour,
     ProductItemStageType,
     ProductItemType,
+    ProductTour,
     ProjectType,
     PropertyDefinition,
     PropertyDefinitionType,
@@ -1043,13 +1043,13 @@ export class ApiRequest {
         return this.productItemStages(teamId).addPathComponent(id)
     }
 
-    // # Changelogs
-    public changelogs(teamId?: TeamType['id']): ApiRequest {
-        return this.projectsDetail(teamId).addPathComponent('changelogs')
+    // # Changelog_entries
+    public changelog_entries(teamId?: TeamType['id']): ApiRequest {
+        return this.projectsDetail(teamId).addPathComponent('changelog_entries')
     }
 
     public changelog(id: ChangelogType['id'], teamId?: TeamType['id']): ApiRequest {
-        return this.changelogs(teamId).addPathComponent(id)
+        return this.changelog_entries(teamId).addPathComponent(id)
     }
 
     // # User interviews
@@ -2910,10 +2910,10 @@ const api = {
             return dashboardId
                 ? new ApiRequest().dashboardSharing(dashboardId).get()
                 : insightId
-                    ? new ApiRequest().insightSharing(insightId).get()
-                    : recordingId
-                        ? new ApiRequest().recordingSharing(recordingId).get()
-                        : null
+                  ? new ApiRequest().insightSharing(insightId).get()
+                  : recordingId
+                    ? new ApiRequest().recordingSharing(recordingId).get()
+                    : null
         },
 
         async update(
@@ -2931,10 +2931,10 @@ const api = {
             return dashboardId
                 ? new ApiRequest().dashboardSharing(dashboardId).update({ data })
                 : insightId
-                    ? new ApiRequest().insightSharing(insightId).update({ data })
-                    : recordingId
-                        ? new ApiRequest().recordingSharing(recordingId).update({ data })
-                        : null
+                  ? new ApiRequest().insightSharing(insightId).update({ data })
+                  : recordingId
+                    ? new ApiRequest().recordingSharing(recordingId).update({ data })
+                    : null
         },
 
         async createPassword(
@@ -2952,10 +2952,10 @@ const api = {
             return dashboardId
                 ? new ApiRequest().dashboardSharingPasswords(dashboardId).create({ data })
                 : insightId
-                    ? new ApiRequest().insightSharingPasswords(insightId).create({ data })
-                    : recordingId
-                        ? new ApiRequest().recordingSharingPasswords(recordingId).create({ data })
-                        : null
+                  ? new ApiRequest().insightSharingPasswords(insightId).create({ data })
+                  : recordingId
+                    ? new ApiRequest().recordingSharingPasswords(recordingId).create({ data })
+                    : null
         },
 
         async deletePassword(
@@ -2973,10 +2973,10 @@ const api = {
             return dashboardId
                 ? new ApiRequest().dashboardSharingPassword(dashboardId, passwordId).delete()
                 : insightId
-                    ? new ApiRequest().insightSharingPassword(insightId, passwordId).delete()
-                    : recordingId
-                        ? new ApiRequest().recordingSharingPassword(recordingId, passwordId).delete()
-                        : null
+                  ? new ApiRequest().insightSharingPassword(insightId, passwordId).delete()
+                  : recordingId
+                    ? new ApiRequest().recordingSharingPassword(recordingId, passwordId).delete()
+                    : null
         },
     },
 
@@ -3128,8 +3128,8 @@ const api = {
                 offset?: number
                 search?: string
             } = {
-                    limit: LINK_PAGE_SIZE,
-                }
+                limit: LINK_PAGE_SIZE,
+            }
         ): Promise<CountedPaginatedResponse<LinkType>> {
             return await new ApiRequest().links().withQueryString(args).get()
         },
@@ -3831,7 +3831,7 @@ const api = {
         },
     },
 
-    changelogs: {
+    changelog_entries: {
         async list(filters?: {
             product_area_id?: string
             team_id?: string
@@ -3841,13 +3841,13 @@ const api = {
             status?: string
             action?: string
         }): Promise<PaginatedResponse<ChangelogType>> {
-            return await new ApiRequest().changelogs().withQueryString(filters).get()
+            return await new ApiRequest().changelog_entries().withQueryString(filters).get()
         },
         async get(id: ChangelogType['id']): Promise<ChangelogType> {
             return await new ApiRequest().changelog(id).get()
         },
         async create(data: Partial<ChangelogType>): Promise<ChangelogType> {
-            return await new ApiRequest().changelogs().create({ data })
+            return await new ApiRequest().changelog_entries().create({ data })
         },
         async update(id: ChangelogType['id'], data: Partial<ChangelogType>): Promise<ChangelogType> {
             return await new ApiRequest().changelog(id).update({ data })
@@ -3907,7 +3907,7 @@ const api = {
             async get(taskId: Task['id'], runId: TaskRun['id']): Promise<TaskRun> {
                 return await new ApiRequest().taskRun(taskId, runId).get()
             },
-            async getLogs(taskId: Task['id'], runId: TaskRun['id'], _noCache: boolean = false): Promise<string> {
+            async getLogs(taskId: Task['id'], runId: TaskRun['id']): Promise<string> {
                 const run = await new ApiRequest().taskRun(taskId, runId).get()
                 if (run.log_url) {
                     const response = await fetch(run.log_url, {
@@ -3930,8 +3930,8 @@ const api = {
                 offset?: number
                 search?: string
             } = {
-                    limit: SURVEY_PAGE_SIZE,
-                }
+                limit: SURVEY_PAGE_SIZE,
+            }
         ): Promise<CountedPaginatedResponse<Survey>> {
             return await new ApiRequest().surveys().withQueryString(args).get()
         },
@@ -4694,10 +4694,10 @@ const api = {
         }
     ): Promise<
         T extends { [response: string]: any }
-        ? T['response'] extends infer P | undefined
-        ? P
-        : T['response']
-        : Record<string, any>
+            ? T['response'] extends infer P | undefined
+                ? P
+                : T['response']
+            : Record<string, any>
     > {
         return await new ApiRequest().query().create({
             ...queryOptions?.requestOptions,
@@ -4960,23 +4960,23 @@ const api = {
             signal,
         }:
             | {
-                method?: 'GET'
-                /** GET requests cannot contain a body, use URL params instead. */
-                data?: never
-                onMessage: (data: EventSourceMessage) => void
-                onError: (error: any) => void
-                headers?: Record<string, string>
-                signal?: AbortSignal
-            }
+                  method?: 'GET'
+                  /** GET requests cannot contain a body, use URL params instead. */
+                  data?: never
+                  onMessage: (data: EventSourceMessage) => void
+                  onError: (error: any) => void
+                  headers?: Record<string, string>
+                  signal?: AbortSignal
+              }
             | {
-                method: 'POST'
-                /** Any JSON-serializable object. */
-                data: any
-                onMessage: (data: EventSourceMessage) => void
-                onError: (error: any) => void
-                headers?: Record<string, string>
-                signal?: AbortSignal
-            }
+                  method: 'POST'
+                  /** Any JSON-serializable object. */
+                  data: any
+                  onMessage: (data: EventSourceMessage) => void
+                  onError: (error: any) => void
+                  headers?: Record<string, string>
+                  signal?: AbortSignal
+              }
     ): Promise<void> {
         await fetchEventSource(url, {
             method,

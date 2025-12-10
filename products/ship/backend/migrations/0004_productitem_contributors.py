@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ("ship", "0002_changelog"),
+        ("ship", "0003_alter_changelog_team"),
     ]
 
     operations = [

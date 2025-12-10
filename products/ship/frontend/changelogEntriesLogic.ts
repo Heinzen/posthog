@@ -3,9 +3,16 @@ import { loaders } from 'kea-loaders'
 
 import api from 'lib/api'
 
-import { ChangelogAction, ChangelogStatus, ChangelogType, ProductAreaType, ProductItemType, RoleType } from '~/types'
+import {
+    ChangelogAction,
+    ChangelogEntriestatus,
+    ChangelogType,
+    ProductAreaType,
+    ProductItemType,
+    RoleType,
+} from '~/types'
 
-import type { changelogsLogicType } from './changelogsLogicType'
+import type { changelogEntriesLogicType } from './changelogEntriesLogicType'
 
 export interface ChangelogFilters {
     product_area_id?: string
@@ -16,8 +23,8 @@ export interface ChangelogFilters {
     action?: string
 }
 
-export const changelogsLogic = kea<changelogsLogicType>([
-    path(['products', 'ship', 'frontend', 'changelogsLogic']),
+export const changelogEntriesLogic = kea<changelogEntriesLogicType>([
+    path(['products', 'ship', 'frontend', 'changelogEntriesLogic']),
 
     actions({
         openModal: (changelog?: ChangelogType) => ({ changelog }),
@@ -26,22 +33,22 @@ export const changelogsLogic = kea<changelogsLogicType>([
         setModalDescription: (description: string) => ({ description }),
         setModalDate: (date: string | null) => ({ date }),
         setModalAction: (action: ChangelogAction) => ({ action }),
-        setModalStatus: (status: ChangelogStatus) => ({ status }),
+        setModalStatus: (status: ChangelogEntriestatus) => ({ status }),
         setModalProductItemId: (productItemId: string) => ({ productItemId }),
         saveChangelog: true,
         setFilterProductAreaId: (productAreaId: string | null) => ({ productAreaId }),
         setFilterTeamId: (teamId: string | null) => ({ teamId }),
         setFilterDateFrom: (dateFrom: string | null) => ({ dateFrom }),
         setFilterDateTo: (dateTo: string | null) => ({ dateTo }),
-        setFilterStatus: (status: ChangelogStatus | null) => ({ status }),
+        setFilterStatus: (status: ChangelogEntriestatus | null) => ({ status }),
         setFilterAction: (action: ChangelogAction | null) => ({ action }),
         clearFilters: true,
     }),
 
     loaders(({ values }) => ({
-        changelogs: {
+        changelogEntries: {
             __default: [] as ChangelogType[],
-            loadChangelogs: async () => {
+            loadChangelogEntries: async () => {
                 const filters: ChangelogFilters = {}
                 if (values.filterProductAreaId) {
                     filters.product_area_id = values.filterProductAreaId
@@ -61,11 +68,11 @@ export const changelogsLogic = kea<changelogsLogicType>([
                 if (values.filterAction) {
                     filters.action = values.filterAction
                 }
-                const response = await api.changelogs.list(filters)
+                const response = await api.changelog_entries.list(filters)
                 return response.results
             },
             deleteChangelog: async (id: string) => {
-                await api.changelogs.delete(id)
+                await api.changelog_entries.delete(id)
                 const filters: ChangelogFilters = {}
                 if (values.filterProductAreaId) {
                     filters.product_area_id = values.filterProductAreaId
@@ -85,7 +92,7 @@ export const changelogsLogic = kea<changelogsLogicType>([
                 if (values.filterAction) {
                     filters.action = values.filterAction
                 }
-                const response = await api.changelogs.list(filters)
+                const response = await api.changelog_entries.list(filters)
                 return response.results
             },
         },
@@ -160,7 +167,7 @@ export const changelogsLogic = kea<changelogsLogicType>([
             },
         ],
         modalStatus: [
-            'draft' as ChangelogStatus,
+            'draft' as ChangelogEntriestatus,
             {
                 openModal: (_, { changelog }) => changelog?.status ?? 'draft',
                 closeModal: () => 'draft',
@@ -211,7 +218,7 @@ export const changelogsLogic = kea<changelogsLogicType>([
             },
         ],
         filterStatus: [
-            null as ChangelogStatus | null,
+            null as ChangelogEntriestatus | null,
             {
                 setFilterStatus: (_, { status }) => status,
                 clearFilters: () => null,
@@ -240,9 +247,28 @@ export const changelogsLogic = kea<changelogsLogicType>([
                 return !!(productAreaId || teamId || dateFrom || dateTo || status || action)
             },
         ],
+        availableProductItems: [
+            (s) => [s.productItems, s.changelogEntries, s.editingChangelog],
+            (productItems, changelogEntries, editingChangelog): ProductItemType[] => {
+                const usedProductItemIds = new Set(
+                    changelogEntries.map((entry) => entry.product_item?.id).filter(Boolean)
+                )
+                return productItems.filter((item) => {
+                    // Always include the product item of the currently editing changelog
+                    if (editingChangelog?.product_item?.id === item.id) {
+                        return true
+                    }
+                    // Exclude product items that already have a changelog
+                    return !usedProductItemIds.has(item.id)
+                })
+            },
+        ],
     }),
 
     listeners(({ actions, values }) => ({
+        openModal: () => {
+            actions.loadProductItems()
+        },
         saveChangelog: async () => {
             const {
                 editingChangelog,
@@ -262,11 +288,11 @@ export const changelogsLogic = kea<changelogsLogicType>([
                 product_item_id: modalProductItemId,
             }
             if (editingChangelog) {
-                await api.changelogs.update(editingChangelog.id, data)
+                await api.changelog_entries.update(editingChangelog.id, data)
             } else {
-                await api.changelogs.create(data)
+                await api.changelog_entries.create(data)
             }
-            actions.loadChangelogs()
+            actions.loadChangelogEntries()
             actions.closeModal()
         },
         setModalProductItemId: ({ productItemId }) => {
@@ -285,30 +311,30 @@ export const changelogsLogic = kea<changelogsLogicType>([
             }
         },
         setFilterProductAreaId: () => {
-            actions.loadChangelogs()
+            actions.loadChangelogEntries()
         },
         setFilterTeamId: () => {
-            actions.loadChangelogs()
+            actions.loadChangelogEntries()
         },
         setFilterDateFrom: () => {
-            actions.loadChangelogs()
+            actions.loadChangelogEntries()
         },
         setFilterDateTo: () => {
-            actions.loadChangelogs()
+            actions.loadChangelogEntries()
         },
         setFilterStatus: () => {
-            actions.loadChangelogs()
+            actions.loadChangelogEntries()
         },
         setFilterAction: () => {
-            actions.loadChangelogs()
+            actions.loadChangelogEntries()
         },
         clearFilters: () => {
-            actions.loadChangelogs()
+            actions.loadChangelogEntries()
         },
     })),
 
     afterMount(({ actions }) => {
-        actions.loadChangelogs()
+        actions.loadChangelogEntries()
         actions.loadProductItems()
         actions.loadProductAreas()
         actions.loadTeams()
