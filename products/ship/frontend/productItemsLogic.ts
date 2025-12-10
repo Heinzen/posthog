@@ -19,6 +19,7 @@ export const productItemsLogic = kea<productItemsLogicType>([
         setModalStageId: (stageId: string) => ({ stageId }),
         setModalItemType: (itemType: 'bug' | 'feature') => ({ itemType }),
         setModalContributors: (contributors: string[]) => ({ contributors }),
+        setModalCreateChangelog: (createChangelog: boolean) => ({ createChangelog }),
         saveProductItem: true,
     }),
 
@@ -114,6 +115,14 @@ export const productItemsLogic = kea<productItemsLogicType>([
                 setModalContributors: (_, { contributors }) => contributors,
             },
         ],
+        modalCreateChangelog: [
+            false,
+            {
+                openModal: () => false,
+                closeModal: () => false,
+                setModalCreateChangelog: (_, { createChangelog }) => createChangelog,
+            },
+        ],
         isSaving: [
             false,
             {
@@ -130,6 +139,13 @@ export const productItemsLogic = kea<productItemsLogicType>([
                 return stages.filter((stage) => stage.item_type === itemType)
             },
         ],
+        isReleasedStageSelected: [
+            (s) => [s.productItemStages, s.modalStageId],
+            (stages, stageId): boolean => {
+                const stage = stages.find((s) => s.id === stageId)
+                return stage?.name.toLowerCase() === 'released'
+            },
+        ],
     }),
 
     listeners(({ actions, values }) => ({
@@ -142,6 +158,7 @@ export const productItemsLogic = kea<productItemsLogicType>([
                 modalStageId,
                 modalItemType,
                 modalContributors,
+                modalCreateChangelog,
             } = values
             const data = {
                 name: modalName,
@@ -151,11 +168,25 @@ export const productItemsLogic = kea<productItemsLogicType>([
                 item_type: modalItemType,
                 contributors: modalContributors,
             }
+            let productItemId: string
             if (editingProductItem) {
                 await api.productItems.update(editingProductItem.id, data)
+                productItemId = editingProductItem.id
             } else {
-                await api.productItems.create(data)
+                const newItem = await api.productItems.create(data)
+                productItemId = newItem.id
             }
+
+            if (modalCreateChangelog) {
+                await api.changelog_entries.create({
+                    name: modalName,
+                    description: modalDescription,
+                    product_item_id: productItemId,
+                    status: 'draft',
+                    action: modalItemType === 'bug' ? 'fix' : 'create',
+                })
+            }
+
             actions.loadProductItems()
             actions.closeModal()
         },

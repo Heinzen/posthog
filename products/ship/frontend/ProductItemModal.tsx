@@ -1,7 +1,15 @@
 import { useActions, useValues } from 'kea'
 import { useMemo } from 'react'
 
-import { LemonButton, LemonInput, LemonInputSelect, LemonModal, LemonSelect, LemonTextArea } from '@posthog/lemon-ui'
+import {
+    LemonButton,
+    LemonCheckbox,
+    LemonInput,
+    LemonInputSelect,
+    LemonModal,
+    LemonSelect,
+    LemonTextArea,
+} from '@posthog/lemon-ui'
 
 import { usersLemonSelectOptions } from 'lib/components/UserSelectItem'
 import { membersLogic } from 'scenes/organization/membersLogic'
@@ -20,8 +28,10 @@ export function ProductItemModal(): JSX.Element {
         modalStageId,
         modalItemType,
         modalContributors,
+        modalCreateChangelog,
         productAreas,
         stagesForCurrentType,
+        isReleasedStageSelected,
         isSaving,
     } = useValues(productItemsLogic)
     const {
@@ -32,6 +42,7 @@ export function ProductItemModal(): JSX.Element {
         setModalStageId,
         setModalItemType,
         setModalContributors,
+        setModalCreateChangelog,
         saveProductItem,
     } = useActions(productItemsLogic)
     const { sortedMembers } = useValues(membersLogic)
@@ -117,6 +128,15 @@ export function ProductItemModal(): JSX.Element {
                         fullWidth
                     />
                 </div>
+                {isReleasedStageSelected && (
+                    <div>
+                        <LemonCheckbox
+                            checked={modalCreateChangelog}
+                            onChange={setModalCreateChangelog}
+                            label="Create changelog entry (draft)"
+                        />
+                    </div>
+                )}
                 <div>
                     <label className="font-semibold">Product area</label>
                     <LemonSelect

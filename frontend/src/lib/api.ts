@@ -3846,10 +3846,13 @@ const api = {
         async get(id: ChangelogType['id']): Promise<ChangelogType> {
             return await new ApiRequest().changelog(id).get()
         },
-        async create(data: Partial<ChangelogType>): Promise<ChangelogType> {
+        async create(data: Partial<ChangelogType> & { product_item_id?: string }): Promise<ChangelogType> {
             return await new ApiRequest().changelog_entries().create({ data })
         },
-        async update(id: ChangelogType['id'], data: Partial<ChangelogType>): Promise<ChangelogType> {
+        async update(
+            id: ChangelogType['id'],
+            data: Partial<ChangelogType> & { product_item_id?: string }
+        ): Promise<ChangelogType> {
             return await new ApiRequest().changelog(id).update({ data })
         },
         async delete(id: ChangelogType['id']): Promise<void> {
