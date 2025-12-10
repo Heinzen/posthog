@@ -3659,6 +3659,26 @@ export interface ProductAreaType {
     created_at: string
 }
 
+export interface ProductItemStageType {
+    id: string
+    item_type: 'bug' | 'feature'
+    name: string
+    order: number
+    created_at: string
+}
+
+export interface ProductItemType {
+    id: string
+    name: string
+    description: string
+    product_area: { id: string; name: string } | null
+    stage: ProductItemStageType
+    early_access_feature: { id: string; name: string; stage: string } | null
+    item_type: 'bug' | 'feature'
+    created_at: string
+    updated_at: string
+}
+
 export interface UserBlastRadiusType {
     users_affected: number
     total_users: number

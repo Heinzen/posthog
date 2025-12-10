@@ -11,6 +11,8 @@ import { SceneTitleSection } from '~/layout/scenes/components/SceneTitleSection'
 
 import { ProductAreaModal } from './ProductAreaModal'
 import { ProductAreas } from './ProductAreas'
+import { ProductItemModal } from './ProductItemModal'
+import { ProductItems } from './ProductItems'
 import { productAreasLogic } from './productAreasLogic'
 
 export const scene: SceneExport = {
@@ -21,7 +23,8 @@ type ShipTab = 'items' | 'product_areas'
 
 export function Ship(): JSX.Element {
     const [activeTab, setActiveTab] = useState<ShipTab>('product_areas')
-    const { openModal } = useActions(productAreasLogic)
+    const { openModal: openProductAreaModal } = useActions(productAreasLogic)
+    const { openModal: openProductItemModal } = useActions(productItemsLogic)
 
     const tabs: LemonTab<ShipTab>[] = [
         {
@@ -32,14 +35,27 @@ export function Ship(): JSX.Element {
         {
             key: 'items',
             label: 'Items',
-            content: (
-                <div className="border border-dashed rounded p-6 text-center">
-                    <h3 className="mt-0">Coming soon</h3>
-                    <p className="text-muted">Track features and bugs through their development lifecycle.</p>
-                </div>
-            ),
+            content: <ProductItems />,
         },
     ]
+
+    const getActions = (): JSX.Element | undefined => {
+        if (activeTab === 'items') {
+            return (
+                <LemonButton size="small" type="primary" onClick={() => openProductItemModal()}>
+                    New item
+                </LemonButton>
+            )
+        }
+        if (activeTab === 'product_areas') {
+            return (
+                <LemonButton size="small" type="primary" onClick={() => openProductAreaModal()}>
+                    New product area
+                </LemonButton>
+            )
+        }
+        return undefined
+    }
 
     return (
         <SceneContent>
@@ -49,16 +65,11 @@ export function Ship(): JSX.Element {
                 resourceType={{
                     type: 'ship',
                 }}
-                actions={
-                    activeTab === 'product_areas' ? (
-                        <LemonButton size="small" type="primary" onClick={() => openModal()}>
-                            New product area
-                        </LemonButton>
-                    ) : null
-                }
+                actions={getActions()}
             />
             <LemonTabs activeKey={activeTab} onChange={setActiveTab} tabs={tabs} />
             <ProductAreaModal />
+            <ProductItemModal />
         </SceneContent>
     )
 }

@@ -63,6 +63,22 @@ class ProductItemStageViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
     queryset = ProductItemStage.objects.all()
     serializer_class = ProductItemStageSerializer
 
+    def _ensure_default_stages(self) -> None:
+        team_id = self.team_id
+        if not ProductItemStage.objects.filter(team_id=team_id).exists():
+            default_stages = ProductItemStage.get_default_stages()
+            stages_to_create = []
+            for item_type, stage_names in default_stages.items():
+                for order, name in enumerate(stage_names):
+                    stages_to_create.append(
+                        ProductItemStage(team_id=team_id, item_type=item_type, name=name, order=order)
+                    )
+            ProductItemStage.objects.bulk_create(stages_to_create)
+
+    def list(self, request: Any, *args: Any, **kwargs: Any) -> Any:
+        self._ensure_default_stages()
+        return super().list(request, *args, **kwargs)
+
 
 class MinimalProductItemStageSerializer(serializers.ModelSerializer):
     class Meta:
