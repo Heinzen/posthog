@@ -3,6 +3,7 @@ from posthog.clickhouse.client.migration_tools import run_sql_with_exceptions
 
 from products.error_tracking.backend.indexed_embedding import (
     DOCUMENT_EMBEDDINGS_BUFFER_TABLE_SQL,
+    DOCUMENT_EMBEDDINGS_UNION_VIEW_SQL,
     EMBEDDING_TABLES_1,
     KAFKA_TO_BUFFER_MV_SQL,
 )
@@ -69,6 +70,14 @@ for model_tables in EMBEDDING_TABLES_1:
             node_roles=[NodeRole.INGESTION_SMALL],
         )
     )
+
+# Create union view that combines all model-specific tables with model_name column
+operations.append(
+    run_sql_with_exceptions(
+        DOCUMENT_EMBEDDINGS_UNION_VIEW_SQL(),
+        node_roles=[NodeRole.DATA, NodeRole.COORDINATOR],
+    )
+)
 
 # Note: The shared Kafka table is still created by the existing embedding.py setup
 # Each model's MV filters from that shared stream by model_name
