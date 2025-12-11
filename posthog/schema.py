@@ -315,6 +315,7 @@ class AssistantTool(StrEnum):
     GET_TASK_RUN_LOGS = "get_task_run_logs"
     LIST_TASKS = "list_tasks"
     LIST_TASK_RUNS = "list_task_runs"
+    LIST_REPOSITORIES = "list_repositories"
     EXECUTE_SQL = "execute_sql"
     SWITCH_MODE = "switch_mode"
     SUMMARIZE_SESSIONS = "summarize_sessions"
@@ -1559,6 +1560,7 @@ class FileSystemIconType(StrEnum):
     HEATMAP = "heatmap"
     SESSION_REPLAY = "session_replay"
     SURVEY = "survey"
+    PRODUCT_TOUR = "product_tour"
     USER_INTERVIEW = "user_interview"
     EARLY_ACCESS_FEATURE = "early_access_feature"
     EXPERIMENT = "experiment"
@@ -5024,6 +5026,7 @@ class MaxRecordingEventFilter(BaseModel):
         extra="forbid",
     )
     id: str = Field(..., description="Name of the event.")
+    name: str | None = Field(default=None, description="Optional display name for this event.")
     properties: (
         list[
             AssistantGenericPropertyFilter1
