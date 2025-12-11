@@ -1,1 +1,1 @@
-0187_partition_document_embeddings
+0187_model_specific_embedding_tables
