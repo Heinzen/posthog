@@ -13,7 +13,7 @@ import { toolbarConfigLogic, toolbarFetch } from '~/toolbar/toolbarConfigLogic'
 import { toolbarPosthogJS } from '~/toolbar/toolbarPosthogJS'
 import { ElementRect } from '~/toolbar/types'
 import { TOOLBAR_ID, elementToActionStep, getRectForElement } from '~/toolbar/utils'
-import { ProductTour, StepOrderVersion } from '~/types'
+import { ProductTour, ProductTourSurveyQuestion, StepOrderVersion } from '~/types'
 
 import type { productToursLogicType } from './productToursLogicType'
 import { captureScreenshot, getElementMetadata } from './utils'
@@ -40,6 +40,8 @@ export interface TourStep {
     content: JSONContent | null
     /** Local-only: reference to DOM element, not persisted */
     element?: HTMLElement
+    /** Inline survey question config - if present, this is a survey step */
+    survey?: ProductTourSurveyQuestion
 }
 
 export interface TourForm {
@@ -63,6 +65,7 @@ function tourToForm(tour: ProductTour): TourForm {
             id: step.id || uuid(), // Preserve existing ID, generate new one only if missing
             selector: step.selector,
             content: step.content,
+            survey: step.survey,
         })),
     }
 }
@@ -112,13 +115,19 @@ export const productToursLogic = kea<productToursLogicType>([
         setInspectingElementIndex: (index: number | null) => ({ index }),
         editStep: (index: number) => ({ index }),
         selectElement: (element: HTMLElement) => ({ element }),
-        confirmStep: (content: JSONContent | null, selector?: string) => ({ content, selector }),
+        confirmStep: (content: JSONContent | null, selector?: string, survey?: ProductTourSurveyQuestion) => ({
+            content,
+            selector,
+            survey,
+        }),
         cancelStep: true,
         selectTour: (id: string | null) => ({ id }),
         newTour: true,
         addStep: true,
         addModalStep: true,
+        addSurveyStep: true,
         setEditingModalStep: (isModal: boolean) => ({ isModal }),
+        setEditingSurveyStep: (isSurvey: boolean) => ({ isSurvey }),
         removeStep: (index: number) => ({ index }),
         setHoverElement: (element: HTMLElement | null) => ({ element }),
         updateRects: true,
@@ -203,7 +212,9 @@ export const productToursLogic = kea<productToursLogicType>([
                 cancelStep: () => null,
                 inspectForElementWithIndex: () => null,
                 addModalStep: () => null,
+                addSurveyStep: () => null,
                 setEditingModalStep: (state, { isModal }) => (isModal ? null : state),
+                setEditingSurveyStep: (state, { isSurvey }) => (isSurvey ? null : state),
                 hideButtonProductTours: () => null,
                 // Note: confirmStep clears this AFTER the listener runs via actions.cancelStep()
             },
@@ -219,6 +230,21 @@ export const productToursLogic = kea<productToursLogicType>([
                 inspectForElementWithIndex: () => false,
                 selectTour: () => false,
                 hideButtonProductTours: () => false,
+                addSurveyStep: () => false, // Survey steps use their own flag
+            },
+        ],
+        editingSurveyStep: [
+            false,
+            {
+                addSurveyStep: () => true,
+                setEditingSurveyStep: (_, { isSurvey }) => isSurvey,
+                selectElement: () => false,
+                cancelStep: () => false,
+                confirmStep: () => false,
+                inspectForElementWithIndex: () => false,
+                selectTour: () => false,
+                hideButtonProductTours: () => false,
+                addModalStep: () => false, // Modal steps use their own flag
             },
         ],
         rectUpdateCounter: [
@@ -392,8 +418,9 @@ export const productToursLogic = kea<productToursLogicType>([
             },
         ],
         isEditingStep: [
-            (s) => [s.selectedElement, s.editingModalStep],
-            (selectedElement, editingModalStep) => selectedElement !== null || editingModalStep,
+            (s) => [s.selectedElement, s.editingModalStep, s.editingSurveyStep],
+            (selectedElement, editingModalStep, editingSurveyStep) =>
+                selectedElement !== null || editingModalStep || editingSurveyStep,
         ],
         editingStep: [
             (s) => [s.inspectingElement, s.tourForm],
@@ -421,10 +448,10 @@ export const productToursLogic = kea<productToursLogicType>([
     })),
 
     listeners(({ actions, values }) => ({
-        confirmStep: ({ content, selector: selectorOverride }) => {
+        confirmStep: ({ content, selector: selectorOverride, survey }) => {
             // Check inspectingElement since editingModalStep reducer runs before listener
             if (values.tourForm && values.inspectingElement !== null) {
-                // For modal steps (no element), selector is empty by default
+                // For modal/survey steps (no element), selector is empty by default
                 const selector = values.selectedElement
                     ? (selectorOverride ??
                       elementToActionStep(values.selectedElement, values.dataAttributes).selector ??
@@ -443,6 +470,7 @@ export const productToursLogic = kea<productToursLogicType>([
                     selector,
                     content,
                     element: values.selectedElement ?? undefined,
+                    ...(survey ? { survey } : {}),
                 }
 
                 if (index !== null && index < steps.length) {
@@ -460,6 +488,12 @@ export const productToursLogic = kea<productToursLogicType>([
         editStep: ({ index }) => {
             const step = values.tourForm?.steps?.[index]
             if (!step) {
+                return
+            }
+
+            // Survey steps are always modal-style
+            if (step.survey) {
+                actions.setEditingSurveyStep(true)
                 return
             }
 
@@ -498,6 +532,11 @@ export const productToursLogic = kea<productToursLogicType>([
         addModalStep: () => {
             const nextIndex = values.tourForm?.steps?.length ?? 0
             actions.setInspectingElementIndex(nextIndex)
+        },
+        addSurveyStep: () => {
+            const nextIndex = values.tourForm?.steps?.length ?? 0
+            actions.setInspectingElementIndex(nextIndex)
+            // editingSurveyStep reducer handles setting the flag
         },
         removeStep: ({ index }) => {
             if (values.tourForm) {
