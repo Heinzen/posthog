@@ -2681,8 +2681,8 @@ class ProjectSecretAPIKeyRequest(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    label: Optional[str] = None
-    scopes: Optional[list[str]] = None
+    label: str | None = None
+    scopes: list[str] | None = None
 
 
 class PropertyFilterType(StrEnum):
